@@ -168,8 +168,7 @@ export const translations = {
       title: "Meie päeva hetked",
       subtitle: "Vali galerii, et meie pulmapäeva juurde tagasi pöörduda.",
       chooseGallery: "Vali galerii...",
-      weddingParty: "Pulmapidu",
-      ceremony: "Tseremoonia",
+      ceremonyAndWeddingParty: "Tseremoonia ja pulmapidu",
       paparazzi: "Paparazzi",
     },
     feedback: {
@@ -384,8 +383,7 @@ export const translations = {
       title: "Moments from our day",
       subtitle: "Choose a gallery to revisit our wedding day.",
       chooseGallery: "Choose a gallery...",
-      weddingParty: "Wedding celebration",
-      ceremony: "Ceremony",
+      ceremonyAndWeddingParty: "Ceremony and wedding celebration",
       paparazzi: "Paparazzi",
     },
     feedback: {

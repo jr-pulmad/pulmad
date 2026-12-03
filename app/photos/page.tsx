@@ -20,9 +20,8 @@ function getGalleryUrl(value: string | undefined) {
 const paparazziCover = "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/PICT367-Cd9hsaa0c5KVqOjUfy3IA74ITL3OSs.jpg"
 
 const galleryLinks = [
-  { key: "ceremony", href: getGalleryUrl(process.env.NEXT_PUBLIC_GALLERY_CEREMONY_URL), position: "object-[center_52%]", cover: "/images/castle-couple.jpg", emphasis: "featured" },
-  { key: "weddingParty", href: getGalleryUrl(process.env.NEXT_PUBLIC_GALLERY_WEDDING_PARTY_URL), position: "object-[center_68%]", cover: "/images/castle-couple.jpg", emphasis: "featured" },
-  { key: "paparazzi", href: getGalleryUrl("https://6adc9f3b23a0b1-45555288.gallery.photo/gallery/johanna-rannar-paparazzi-q4iukp"), position: "object-center", cover: paparazziCover, emphasis: "secondary" },
+  { key: "ceremonyAndWeddingParty", href: getGalleryUrl(process.env.NEXT_PUBLIC_GALLERY_CEREMONY_URL), position: "object-[center_60%]", cover: "/images/castle-couple.jpg", emphasis: "featured" },
+  { key: "paparazzi", href: getGalleryUrl(process.env.NEXT_PUBLIC_GALLERY_PAPARAZZI_URL), position: "object-center", cover: paparazziCover, emphasis: "secondary" },
 ] as const
 
 export default function PhotosPage() {
