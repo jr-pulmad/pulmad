@@ -58,6 +58,26 @@ export function PasswordGate({ onDone }: { onDone: () => void }) {
     if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus({ preventScroll: true })
   }, [])
 
+  // Phones: once the keyboard is up, scroll the card so the title, boxes and button sit above it.
+  // On short screens the boxes win. Desktop never scrolls
+  const bringIntoView = () => {
+    if (!window.matchMedia("(pointer: coarse)").matches) return
+    const align = () => {
+      const form = formRef.current
+      const boxes = inputRef.current?.parentElement
+      const button = form?.querySelector("button[type=submit]")
+      if (!form || !boxes || !button) return
+      const header = document.querySelector("header")?.offsetHeight ?? 0
+      const visible = (window.visualViewport?.height ?? window.innerHeight) - header - 32
+      const title = form.querySelector("h2") ?? boxes
+      const fits = button.getBoundingClientRect().bottom - title.getBoundingClientRect().top <= visible
+      const anchor = fits ? title : boxes
+      window.scrollTo({ top: anchor.getBoundingClientRect().top + window.scrollY - header - 16, behavior: "smooth" })
+    }
+    window.visualViewport?.addEventListener("resize", align, { once: true })
+    window.setTimeout(align, 400)
+  }
+
   // Only read on the client: isPending and unlocked are never true during server rendering
   const checking = isPending || state.unlocked
   const reduceMotion = checking && window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -119,6 +139,7 @@ export function PasswordGate({ onDone }: { onDone: () => void }) {
                 name="code"
                 type="text"
                 value={password}
+                onFocus={bringIntoView}
                 onChange={(event) => {
                   const next = event.target.value.toUpperCase().slice(0, PASSWORD_LENGTH)
                   setPassword(next)
