@@ -21,7 +21,7 @@ type PhotosViewProps = {
 }
 
 export function PhotosView({ unlocked, links }: PhotosViewProps) {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   // Unlocking sets a cookie that re-renders this page with unlocked=true; keep the gate until its animation ends
   const [showGate, setShowGate] = useState(!unlocked)
   const hideGate = useCallback(() => setShowGate(false), [])
@@ -49,7 +49,13 @@ export function PhotosView({ unlocked, links }: PhotosViewProps) {
       <main className="flex-1 pt-20 pb-10 sm:pt-24 sm:pb-12">
         <div className="container mx-auto max-w-screen-2xl px-4 sm:px-6">
           <div className="page-enter mb-6 sm:mb-8">
-            <h1 className="font-serif text-4xl sm:text-6xl">{t.photos.title}</h1>
+            {/* Phones: shrink with the screen so the title stays on one line (title width in ems, measured, plus slack) */}
+            <h1
+              className="whitespace-nowrap font-serif text-[length:min(2.25rem,(100vw_-_2rem)/var(--title-em))] sm:whitespace-normal sm:text-6xl"
+              style={{ "--title-em": language === "en" ? 10.6 : 8.5 } as React.CSSProperties}
+            >
+              {t.photos.title}
+            </h1>
             <p className="mt-3 max-w-xl text-muted-foreground">{t.photos.subtitle}</p>
           </div>
 
