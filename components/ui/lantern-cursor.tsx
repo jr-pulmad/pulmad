@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from "react"
 
 const LANTERN_SIZE = 76
-// Fuel cell position relative to the cursor, before tilt: centre of the bottom crossbar in the image
-const FUEL_OFFSET = { x: -4.5, y: 33 }
+// Fuel cell relative to the cursor, before tilt. Like a real sky lantern it sits at the centre of the
+// bottom opening, on the crossbar. Measured from the rendered image: body centre is 13px left of the
+// cursor (the image's translateX(-5px) plus its own off-centre body), crossbar is 30px below
+const FUEL_OFFSET = { x: -13, y: 29 }
 const MAX_EMBERS = 40
 const REVEAL_RADIUS = 390
 
