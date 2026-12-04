@@ -52,7 +52,7 @@ export function PhotosView({ unlocked, links }: PhotosViewProps) {
             {/* Phones: shrink with the screen so the title stays on one line (title width in ems, measured, plus slack) */}
             <h1
               className="whitespace-nowrap font-serif text-[length:min(2.25rem,(100vw_-_2rem)/var(--title-em))] sm:whitespace-normal sm:text-6xl"
-              style={{ "--title-em": language === "en" ? 10.6 : 8.5 } as React.CSSProperties}
+              style={{ "--title-em": language === "en" ? 9.3 : 10.2 } as React.CSSProperties}
             >
               {t.photos.title}
             </h1>

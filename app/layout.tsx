@@ -25,7 +25,7 @@ const _geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Johanna & Rannar | Randmäed",
-  description: "Johanna ja Rannari pulmad Alatskivil, 19. august 2026.",
+  description: "Johanna ja Rannar. Pildid ja mälestused Alatskivilt, 19. august 2026.",
   keywords: ["pulmad", "wedding", "Randmäe", "Alatskivi Loss", "2026"],
   authors: [{ name: "Johanna & Rannar Randmäe" }],
   icons: {
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Johanna & Rannar | Randmäed",
-    description: "Join us for our wedding at Alatskivi Castle on August 19, 2026",
+    description: "Johanna & Rannar. Photos and memories from Alatskivi, August 19, 2026.",
     type: "website",
     locale: "et_EE",
     alternateLocale: "en_US",

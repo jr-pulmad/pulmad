@@ -25,7 +25,7 @@ export const translations = {
       hours: "tundi",
       minutes: "minutit",
       seconds: "sekundit",
-      until: "pulmadest",
+      until: "sellest päevast",
     },
     // CTAs
     cta: {
@@ -161,16 +161,16 @@ export const translations = {
     // Landing and gallery pages
     landing: {
       title: "Aitäh, et olid meiega",
-      subtitle: "Meie päeva ilusamad hetked jäävad siia meenutamiseks.",
+      subtitle: "Siia oleme kogunud ilusaid hetki, mida koos veetsime.",
       galleryCta: "Vaata galeriid",
       lanternHintClick: "Klõpsa, et latern taevasse lennutada",
       lanternHintTap: "Puuduta, et latern taevasse lennutada",
     },
     photos: {
-      title: "Meie päeva hetked",
-      subtitle: "Vali galerii, et meie pulmapäeva juurde tagasi pöörduda.",
+      title: "Koos veedetud hetked",
+      subtitle: "Vali galerii ja meenuta seda päeva.",
       chooseGallery: "Vali galerii...",
-      video: "Pulmavideo",
+      video: "Video",
       comingSoon: "Varsti tulekul",
       gateTitle: "Pildid ootavad sind",
       gateText: "Saatsime sulle salasõna e-kirjaga aadressilt {email}. Sisesta see allolevatesse kastidesse ja pildid avanevad.",
@@ -181,9 +181,9 @@ export const translations = {
       tooManyAttempts: "Liiga palju katseid järjest. Proovi tunni aja pärast uuesti või kirjuta meile.",
       unavailable: "Galerii pole hetkel saadaval. Proovi veidi hiljem uuesti.",
       requestPasswordLink: "Kirja ei tulnud? Kirjuta meile ja saadame salasõna uuesti",
-      requestPasswordSubject: "Pulmapiltide salasõna",
-      requestPasswordBody: "Tere!\n\nMa ei leidnud pulmapiltide salasõna oma postkastist. Kas saaksite selle mulle saata?\n\nAitäh!",
-      ceremonyAndWeddingParty: "Pulmapäev",
+      requestPasswordSubject: "Piltide salasõna",
+      requestPasswordBody: "Tere!\n\nMa ei leidnud piltide salasõna oma postkastist. Kas saaksite selle mulle saata?\n\nAitäh!",
+      ceremonyAndWeddingParty: "Fotograafi galerii",
       paparazzi: "Paparazzi",
     },
     feedback: {
@@ -255,7 +255,7 @@ export const translations = {
       hours: "hours",
       minutes: "minutes",
       seconds: "seconds",
-      until: "since the wedding",
+      until: "since that day",
     },
     // CTAs
     cta: {
@@ -391,16 +391,16 @@ export const translations = {
     // Landing and gallery pages
     landing: {
       title: "Thank you for being with us",
-      subtitle: "The most beautiful moments from our day remain here to remember.",
+      subtitle: "Here are some of the beautiful moments we shared.",
       galleryCta: "View gallery",
       lanternHintClick: "Click to release a lantern into the sky",
       lanternHintTap: "Tap to release a lantern into the sky",
     },
     photos: {
-      title: "Moments from our day",
-      subtitle: "Choose a gallery to revisit our wedding day.",
+      title: "Moments we shared",
+      subtitle: "Choose a gallery and relive the day.",
       chooseGallery: "Choose a gallery...",
-      video: "Wedding video",
+      video: "Video",
       comingSoon: "Coming soon",
       gateTitle: "Your photos are waiting",
       gateText: "We emailed you the password from {email}. Type it into the boxes below and the photos will open.",
@@ -411,9 +411,9 @@ export const translations = {
       tooManyAttempts: "Too many tries in a row. Please try again in an hour, or write to us.",
       unavailable: "The gallery isn't available right now. Please try again a little later.",
       requestPasswordLink: "No email? Write to us and we'll send the password again",
-      requestPasswordSubject: "Wedding photos password",
-      requestPasswordBody: "Hi!\n\nI couldn't find the wedding photos password in my inbox. Could you send it to me?\n\nThank you!",
-      ceremonyAndWeddingParty: "Wedding day",
+      requestPasswordSubject: "Photos password",
+      requestPasswordBody: "Hi!\n\nI couldn't find the photos password in my inbox. Could you send it to me?\n\nThank you!",
+      ceremonyAndWeddingParty: "Photographer's gallery",
       paparazzi: "Paparazzi",
     },
     feedback: {
