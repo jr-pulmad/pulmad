@@ -12,7 +12,7 @@ type GalleryCardProps = {
 
 export function GalleryCard({ title, href, cover, position, emphasis, locked }: GalleryCardProps) {
   const isFeatured = emphasis === "featured"
-  const className = `group relative min-h-[120px] overflow-hidden rounded-2xl border border-border/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isFeatured ? "sm:flex-[1.15]" : "sm:flex-[0.7] sm:opacity-80"}`
+  const className = `group relative min-h-[120px] overflow-hidden rounded-2xl border border-border/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isFeatured ? "sm:flex-[1.15]" : "sm:flex-[0.45] sm:opacity-80"}`
 
   const content = (
     <>
