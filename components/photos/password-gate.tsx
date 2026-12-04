@@ -1,7 +1,6 @@
 "use client"
 
 import { useActionState, useEffect, useRef, useState, type CSSProperties } from "react"
-import { useRouter } from "next/navigation"
 import { Heart, Lock, LockOpen } from "lucide-react"
 import { unlockPhotos, type UnlockPhotosState } from "@/app/photos/actions"
 import { Button } from "@/components/ui/button"
@@ -11,7 +10,7 @@ import styles from "./password-gate.module.css"
 const PASSWORD_LENGTH = 5
 const PASSWORD_REQUEST_EMAIL = "kirjaordu@gmail.com"
 const DISSOLVE_AFTER_MS = 1800
-const REFRESH_AFTER_MS = 2250
+const DONE_AFTER_MS = 2250
 const CLEAR_AFTER_SHAKE_MS = 450
 // 8 hearts evenly around the lock, alternating near/far
 const BURST_OFFSETS = Array.from({ length: 8 }, (_, i) => {
@@ -21,9 +20,8 @@ const BURST_OFFSETS = Array.from({ length: 8 }, (_, i) => {
 })
 const initialState: UnlockPhotosState = { error: null, unlocked: false, attempt: 0 }
 
-export function PasswordGate() {
+export function PasswordGate({ onDone }: { onDone: () => void }) {
   const { t } = useI18n()
-  const router = useRouter()
   const formRef = useRef<HTMLFormElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const [state, formAction, isPending] = useActionState(unlockPhotos, initialState)
@@ -50,12 +48,12 @@ export function PasswordGate() {
   useEffect(() => {
     if (!state.unlocked) return
     const dissolveTimer = window.setTimeout(() => setIsDissolving(true), DISSOLVE_AFTER_MS)
-    const refreshTimer = window.setTimeout(() => router.refresh(), REFRESH_AFTER_MS)
+    const doneTimer = window.setTimeout(onDone, DONE_AFTER_MS)
     return () => {
       window.clearTimeout(dissolveTimer)
-      window.clearTimeout(refreshTimer)
+      window.clearTimeout(doneTimer)
     }
-  }, [state.unlocked, router])
+  }, [state.unlocked, onDone])
 
   return (
     <div

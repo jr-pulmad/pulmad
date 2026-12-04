@@ -1,5 +1,6 @@
 "use client"
 
+import { useCallback, useState } from "react"
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footer"
 import { GalleryCard } from "@/components/photos/gallery-card"
@@ -21,6 +22,9 @@ type PhotosViewProps = {
 
 export function PhotosView({ unlocked, links }: PhotosViewProps) {
   const { t } = useI18n()
+  // Unlocking sets a cookie that re-renders this page with unlocked=true; keep the gate until its animation ends
+  const [showGate, setShowGate] = useState(!unlocked)
+  const hideGate = useCallback(() => setShowGate(false), [])
 
   const galleries = [
     {
@@ -56,7 +60,7 @@ export function PhotosView({ unlocked, links }: PhotosViewProps) {
                   <GalleryCard key={gallery.title} {...gallery} locked={!unlocked} />
                 ))}
               </div>
-              {!unlocked && <PasswordGate />}
+              {showGate && <PasswordGate onDone={hideGate} />}
             </section>
 
             <VideoCard />
