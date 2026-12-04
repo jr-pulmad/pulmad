@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
 import { useI18n } from "@/lib/i18n/context"
 
 const LANTERN_SIZE = 76
@@ -16,6 +17,9 @@ const TRAIL_LIFE = 2.2
 const MAX_EMBERS = 40
 const MAX_RELEASED = 14
 const AMBIENT_COUNT = 4
+const HINT_DELAY = 2.5
+const CTA_BURST = 7
+const CTA_NAVIGATE_MS = 900
 
 type Ember = { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; seed: number }
 type SkyLantern = { x: number; y: number; vx: number; vy: number; scale: number; age: number; seed: number; tilt: number; ambient: boolean }
@@ -32,8 +36,9 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 
 export function LanternCursor() {
   const { t: copy } = useI18n()
+  const router = useRouter()
   const [hint, setHint] = useState<"click" | "tap" | null>(null)
-  const [hintGone, setHintGone] = useState(false)
+  const hintRef = useRef<HTMLParagraphElement>(null)
   const lanternRef = useRef<HTMLDivElement>(null)
   const imageRef = useRef<HTMLImageElement>(null)
   const glowRef = useRef<HTMLSpanElement>(null)
@@ -42,6 +47,8 @@ export function LanternCursor() {
 
   useEffect(() => {
     const landing = document.querySelector<HTMLElement>(".thank-you-section")
+    const cta = landing?.querySelector<HTMLElement>("[data-lantern-cta]")
+    const hintEl = hintRef.current
     const lantern = lanternRef.current!
     const image = imageRef.current!
     const glow = glowRef.current!
@@ -52,7 +59,8 @@ export function LanternCursor() {
     if (!landing || !ctx || !dusk) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const fine = window.matchMedia("(pointer: fine)").matches
-    const hintTimer = window.setTimeout(() => setHint(fine ? "click" : "tap"), 2500)
+    setHint(fine ? "click" : "tap")
+    router.prefetch("/photos")
 
     let width = 0
     let height = 0
@@ -73,6 +81,8 @@ export function LanternCursor() {
     let frame = 0
     let previous = performance.now()
     let startedAt = -1
+    let released = false
+    let magnet = { x: 0, y: 0 }
 
     const resize = () => {
       // Canvases cover the landing only, so the dusk never spills onto the next section
@@ -274,6 +284,39 @@ export function LanternCursor() {
         ctx.fillRect(e.x - e.size * 3, e.y - e.size * 3, e.size * 6, e.size * 6)
       }
       ctx.globalCompositeOperation = "source-over"
+
+      let ctaDistance = Infinity
+      // The button catches the lantern's light and leans toward it in 3D
+      if (cta) {
+        const r = cta.getBoundingClientRect()
+        const dx = pointer.x - 13 - (r.left + r.width / 2 - magnet.x)
+        const dy = pointer.y - (r.top + r.height / 2 - magnet.y)
+        const d = Math.hypot(dx, dy)
+        ctaDistance = d
+        const near = showCursor ? clamp01(1 - d / 260) : 0
+        const pull = 1 - Math.exp(-dt * 10)
+        magnet.x += (dx * 0.14 * near - magnet.x) * pull
+        magnet.y += (dy * 0.14 * near - magnet.y) * pull
+        cta.style.setProperty("--cta-glow", (showCursor ? clamp01(1 - d / 380) * (0.8 + 0.2 * f) * relight : 0).toFixed(3))
+        cta.style.setProperty("--cta-lx", `${pointer.x - 13 - r.left}px`)
+        cta.style.setProperty("--cta-ly", `${pointer.y - r.top}px`)
+        cta.style.transform = `perspective(700px) translate(${magnet.x}px, ${magnet.y}px) rotateX(${(-dy / r.height) * 6 * near}deg) rotateY(${(dx / r.width) * 14 * near}deg)`
+      }
+
+      // The hint rides under the lantern on desktop, and sits under the button on phones
+      if (hintEl) {
+        const show = !released && t - startedAt > HINT_DELAY && (fine ? showCursor && ctaDistance > 170 : inLanding)
+        hintEl.style.opacity = show ? "1" : "0"
+        if (fine) {
+          hintEl.style.left = `${px - 13}px`
+          hintEl.style.top = `${py + 62}px`
+        } else if (cta) {
+          const rect = landing.getBoundingClientRect()
+          const r = cta.getBoundingClientRect()
+          hintEl.style.left = `${r.left + r.width / 2 - rect.left}px`
+          hintEl.style.top = `${r.bottom - rect.top + 28}px`
+        }
+      }
     }
 
     const start = () => {
@@ -327,7 +370,34 @@ export function LanternCursor() {
         ambient: false,
       })
       if (fromCursor) relitAt = performance.now() / 1000
-      setHintGone(true)
+      released = true
+    }
+    // Pressing the button sends a cluster of lanterns up from it, then opens the photos.
+    // Capture phase, so it runs before the link's own navigation; modified clicks still open a new tab
+    const launch = (event: MouseEvent) => {
+      const link = (event.target as HTMLElement).closest<HTMLAnchorElement>("[data-lantern-cta] a")
+      if (!link || !cta || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      event.stopPropagation()
+      if (released && sky.some((l) => !l.ambient && l.age < 1.6)) return // already launching
+      const rect = landing.getBoundingClientRect()
+      const r = cta.getBoundingClientRect()
+      for (let i = 0; i < CTA_BURST; i++) {
+        sky.push({
+          x: r.left - rect.left + r.width * ((i + 0.5) / CTA_BURST) + (Math.random() - 0.5) * 16,
+          y: r.top - rect.top + r.height / 2 + (Math.random() - 0.5) * 10,
+          vx: (i / (CTA_BURST - 1) - 0.5) * 40,
+          vy: -40 - Math.random() * 40,
+          scale: 0.5 + Math.random() * 0.4,
+          age: 1.2,
+          seed: Math.random() * 10,
+          tilt: 0,
+          ambient: false,
+        })
+      }
+      cta.classList.add("is-launching")
+      released = true
+      window.setTimeout(() => router.push(link.getAttribute("href") ?? "/photos"), CTA_NAVIGATE_MS)
     }
 
     const observer = new IntersectionObserver(
@@ -342,18 +412,20 @@ export function LanternCursor() {
     start()
     window.addEventListener("pointermove", move)
     window.addEventListener("click", release)
+    window.addEventListener("click", launch, true)
     window.addEventListener("resize", resize)
     document.documentElement.addEventListener("pointerleave", leave)
     return () => {
       stop()
-      window.clearTimeout(hintTimer)
       observer.disconnect()
       window.removeEventListener("pointermove", move)
       window.removeEventListener("click", release)
+      window.removeEventListener("click", launch, true)
+      if (cta) cta.style.transform = ""
       window.removeEventListener("resize", resize)
       document.documentElement.removeEventListener("pointerleave", leave)
     }
-  }, [])
+  }, [router])
 
   return (
     <>
@@ -363,14 +435,9 @@ export function LanternCursor() {
         <span ref={glowRef} className="lantern-cursor__glow" />
         <img ref={imageRef} className="lantern-cursor__image" src="/images/sky-lantern-cursor-sm.png" alt="" />
       </div>
-      {hint && (
-        <p
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 bottom-20 z-10 text-center text-[11px] uppercase tracking-[0.3em] text-white/60 transition-opacity duration-1000 ${hintGone ? "opacity-0" : "opacity-100"}`}
-        >
-          {hint === "click" ? copy.landing.lanternHintClick : copy.landing.lanternHintTap}
-        </p>
-      )}
+      <p ref={hintRef} aria-hidden="true" className="lantern-hint">
+        {hint === "click" ? copy.landing.lanternHintClick : hint === "tap" ? copy.landing.lanternHintTap : null}
+      </p>
     </>
   )
 }

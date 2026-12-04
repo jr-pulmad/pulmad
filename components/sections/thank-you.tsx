@@ -30,6 +30,7 @@ export function ThankYou() {
             {t.landing.subtitle}
         </p>
         <div className="animate-fade-in-up mt-10 sm:mt-14">
+          <div data-lantern-cta className="lantern-cta">
           <Link
             href="/photos"
             className="rsvp-glass-btn cursor-pointer group relative inline-flex items-center gap-3 rounded-2xl px-9 py-4 text-sm font-medium uppercase tracking-widest text-white no-underline transition-transform duration-300 hover:scale-[1.03] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
@@ -39,6 +40,7 @@ export function ThankYou() {
             </span>
              <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-2" />
           </Link>
+          </div>
         </div>
       </div>
 
