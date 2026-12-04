@@ -10,21 +10,22 @@ import styles from "./password-gate.module.css"
 
 const PASSWORD_LENGTH = 5
 const PASSWORD_REQUEST_EMAIL = "kirjaordu@gmail.com"
-const DISSOLVE_AFTER_MS = 1500
-const REFRESH_AFTER_MS = 1950
-const BURST_OFFSETS = [
-  { x: -56, y: -48 },
-  { x: 0, y: -70 },
-  { x: 56, y: -48 },
-  { x: -36, y: 36 },
-  { x: 36, y: 36 },
-]
+const DISSOLVE_AFTER_MS = 1800
+const REFRESH_AFTER_MS = 2250
+const CLEAR_AFTER_SHAKE_MS = 450
+// 8 hearts evenly around the lock, alternating near/far
+const BURST_OFFSETS = Array.from({ length: 8 }, (_, i) => {
+  const angle = (i / 8) * Math.PI * 2 - Math.PI / 2
+  const radius = i % 2 ? 58 : 78
+  return { x: Math.round(Math.cos(angle) * radius), y: Math.round(Math.sin(angle) * radius) }
+})
 const initialState: UnlockPhotosState = { error: null, unlocked: false, attempt: 0 }
 
 export function PasswordGate() {
   const { t } = useI18n()
   const router = useRouter()
   const formRef = useRef<HTMLFormElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
   const [state, formAction, isPending] = useActionState(unlockPhotos, initialState)
   const [password, setPassword] = useState("")
   const [isDissolving, setIsDissolving] = useState(false)
@@ -35,6 +36,16 @@ export function PasswordGate() {
   const characters = Array.from({ length: PASSWORD_LENGTH }, (_, index) => password.charAt(index))
   const activeIndex = Math.min(password.length, PASSWORD_LENGTH - 1)
   const passwordRequestHref = `mailto:${PASSWORD_REQUEST_EMAIL}?subject=${encodeURIComponent(t.photos.requestPasswordSubject)}&body=${encodeURIComponent(t.photos.requestPasswordBody)}`
+
+  // Wrong code: let the shake play, then empty the boxes for a fresh try
+  useEffect(() => {
+    if (state.error !== "wrong") return
+    const timer = window.setTimeout(() => {
+      setPassword("")
+      inputRef.current?.focus()
+    }, CLEAR_AFTER_SHAKE_MS)
+    return () => window.clearTimeout(timer)
+  }, [state.attempt, state.error])
 
   useEffect(() => {
     if (!state.unlocked) return
@@ -79,7 +90,8 @@ export function PasswordGate() {
               <span
                 className={`relative flex h-20 w-20 items-center justify-center rounded-full bg-primary text-primary-foreground ${styles.unlockPop}`}
               >
-                <LockOpen className="h-8 w-8" aria-hidden="true" />
+                <Lock className={`absolute h-8 w-8 ${styles.lockClosed}`} aria-hidden="true" />
+                <LockOpen className={`absolute h-8 w-8 ${styles.lockOpen}`} aria-hidden="true" />
               </span>
             </div>
             <span className="sr-only">{t.photos.unlocked}</span>
@@ -90,13 +102,18 @@ export function PasswordGate() {
               <Lock className="h-5 w-5" aria-hidden="true" />
             </div>
             <h2 className="mt-4 font-serif text-3xl">{t.photos.gateTitle}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">{t.photos.gateText}</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t.photos.gateText.split("{email}")[0]}
+              <strong className="font-medium text-foreground">{PASSWORD_REQUEST_EMAIL}</strong>
+              {t.photos.gateText.split("{email}")[1]}
+            </p>
 
             <label htmlFor="photos-password" className="sr-only">
               {t.photos.passwordLabel}
             </label>
             <div className="relative mt-6">
               <input
+                ref={inputRef}
                 id="photos-password"
                 name="code"
                 type="text"
@@ -123,7 +140,7 @@ export function PasswordGate() {
                 {characters.map((character, index) => (
                   <span
                     key={`${index}-${character}`}
-                    className={`relative flex aspect-square items-center justify-center rounded-lg border bg-background/60 text-2xl transition ${index === activeIndex ? "border-ring ring-2 ring-ring/30" : "border-border"} ${character ? styles.digit : ""}`}
+                    className={`relative flex aspect-square items-center justify-center rounded-lg border bg-background/60 text-2xl transition ${index === activeIndex ? "border-ring ring-2 ring-ring/30" : character ? "border-primary/60" : "border-border"} ${character ? styles.digit : ""}`}
                   >
                     {character}
                     {index === password.length - 1 && (
@@ -147,7 +164,7 @@ export function PasswordGate() {
             )}
 
             <Button type="submit" size="lg" className="mt-6 w-full" disabled={isPending || !isComplete}>
-              {state.error === "wrong" ? t.photos.retry : t.photos.unlock}
+              {t.photos.unlock}
             </Button>
 
             <a
