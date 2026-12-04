@@ -5,6 +5,7 @@ import { Manrope, Playfair_Display, Geist_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { I18nProvider } from "@/lib/i18n/context"
 import { ThemeProvider } from "@/components/theme-provider"
+import { NavigationFallback } from "@/components/navigation-fallback"
 import "./globals.css"
 
 const _manrope = Manrope({
@@ -82,6 +83,7 @@ export default async function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <I18nProvider initialLanguage={initialLanguage}>{children}</I18nProvider>
         </ThemeProvider>
+        <NavigationFallback />
         <Analytics />
       </body>
     </html>

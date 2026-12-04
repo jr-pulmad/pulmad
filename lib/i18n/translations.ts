@@ -168,9 +168,9 @@ export const translations = {
     },
     photos: {
       title: "Koos veedetud hetked",
-      subtitle: "Vali galerii ja meenuta seda päeva.",
+      subtitle: "Vali galerii ja meenuta seda ilusat päeva veel kord.",
       chooseGallery: "Vali galerii...",
-      video: "Video",
+      video: "Pulmavideo",
       comingSoon: "Varsti tulekul",
       gateTitle: "Pildid ootavad sind",
       gateText: "Saatsime sulle salasõna e-kirjaga aadressilt {email}. Sisesta see allolevatesse kastidesse ja pildid avanevad.",
@@ -183,7 +183,7 @@ export const translations = {
       requestPasswordLink: "Kirja ei tulnud? Kirjuta meile ja saadame salasõna uuesti",
       requestPasswordSubject: "Piltide salasõna",
       requestPasswordBody: "Tere!\n\nMa ei leidnud piltide salasõna oma postkastist. Kas saaksite selle mulle saata?\n\nAitäh!",
-      ceremonyAndWeddingParty: "Fotograafi galerii",
+      ceremonyAndWeddingParty: "Pulmapäev",
       paparazzi: "Paparazzi",
     },
     feedback: {
@@ -398,9 +398,9 @@ export const translations = {
     },
     photos: {
       title: "Moments we shared",
-      subtitle: "Choose a gallery and relive the day.",
+      subtitle: "Choose a gallery and relive that beautiful day once more.",
       chooseGallery: "Choose a gallery...",
-      video: "Video",
+      video: "Wedding video",
       comingSoon: "Coming soon",
       gateTitle: "Your photos are waiting",
       gateText: "We emailed you the password from {email}. Type it into the boxes below and the photos will open.",
@@ -413,7 +413,7 @@ export const translations = {
       requestPasswordLink: "No email? Write to us and we'll send the password again",
       requestPasswordSubject: "Photos password",
       requestPasswordBody: "Hi!\n\nI couldn't find the photos password in my inbox. Could you send it to me?\n\nThank you!",
-      ceremonyAndWeddingParty: "Photographer's gallery",
+      ceremonyAndWeddingParty: "Wedding day",
       paparazzi: "Paparazzi",
     },
     feedback: {
