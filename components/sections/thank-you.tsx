@@ -14,7 +14,7 @@ export function ThankYou() {
   }
 
   return (
-    <section className="thank-you-section relative isolate min-h-[100dvh] flex items-center justify-center overflow-hidden">
+    <section className="thank-you-section relative isolate -mt-[env(safe-area-inset-top)] min-h-[calc(100dvh_+_env(safe-area-inset-top))] flex items-center justify-center overflow-hidden">
       <LanternCursor />
       <div
         className="thank-you-background absolute inset-0 z-0 bg-cover bg-center bg-no-repeat brightness-[0.82]"

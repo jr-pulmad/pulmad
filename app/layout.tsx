@@ -56,6 +56,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
+  // Lets iOS draw the page behind the status bar (iOS 26 Safari, Home Screen); offsets use env(safe-area-inset-*)
+  viewportFit: "cover",
 }
 
 export default async function RootLayout({
@@ -76,7 +78,7 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body className="font-sans antialiased min-h-screen bg-background">
+      <body className="font-sans antialiased min-h-screen bg-background pt-[env(safe-area-inset-top)]">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <I18nProvider initialLanguage={initialLanguage}>{children}</I18nProvider>
         </ThemeProvider>
