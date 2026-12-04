@@ -160,8 +160,8 @@ export const translations = {
     },
     // Landing and gallery pages
     landing: {
-      title: "Milline päev!",
-      subtitle: "Aitäh, et olid osa sellest.",
+      title: "Aitäh, et olid meiega",
+      subtitle: "Meie päeva ilusamad hetked jäävad siia meenutamiseks.",
       galleryCta: "Vaata galeriid",
       lanternHintClick: "Klõpsa, et latern taevasse lennutada",
       lanternHintTap: "Puuduta, et latern taevasse lennutada",
@@ -390,8 +390,8 @@ export const translations = {
     },
     // Landing and gallery pages
     landing: {
-      title: "What a day!",
-      subtitle: "Thank you for being part of it.",
+      title: "Thank you for being with us",
+      subtitle: "The most beautiful moments from our day remain here to remember.",
       galleryCta: "View gallery",
       lanternHintClick: "Click to release a lantern into the sky",
       lanternHintTap: "Tap to release a lantern into the sky",
