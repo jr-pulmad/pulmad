@@ -168,7 +168,7 @@ export const translations = {
     },
     photos: {
       title: "Head vaatamist!",
-      subtitle: "Vali galerii ja otsi end piltidelt üles. Kes poseeris kõige paremini?",
+      subtitle: "Vali galerii ja meenuta seda päeva. Võib-olla leiad piltidelt ka iseennast.",
       chooseGallery: "Vali galerii...",
       video: "Pulmavideo",
       comingSoon: "Varsti tulekul",
@@ -398,7 +398,7 @@ export const translations = {
     },
     photos: {
       title: "Happy viewing!",
-      subtitle: "Pick a gallery and find yourself in the photos. Who struck the best pose?",
+      subtitle: "Pick a gallery and relive the day. You might even spot yourself in a few.",
       chooseGallery: "Choose a gallery...",
       video: "Wedding video",
       comingSoon: "Coming soon",
