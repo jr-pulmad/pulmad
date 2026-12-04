@@ -1,6 +1,8 @@
 "use client"
 
-import { useActionState, useEffect, useRef, useState, type CSSProperties } from "react"
+import { useActionState, useEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
+import dynamic from "next/dynamic"
 import { Heart, Lock, LockOpen } from "lucide-react"
 import { unlockPhotos, type UnlockPhotosState } from "@/app/photos/actions"
 import { Button } from "@/components/ui/button"
@@ -9,15 +11,14 @@ import styles from "./password-gate.module.css"
 
 const PASSWORD_LENGTH = 5
 const PASSWORD_REQUEST_EMAIL = "kirjaordu@gmail.com"
-const DISSOLVE_AFTER_MS = 1800
-const DONE_AFTER_MS = 2250
+// Blur fades while the 3D lock flies at the viewer; the scene itself calls onDone when it ends
+const DISSOLVE_AFTER_MS = 1100
+// Fallback if the 3D chunk fails to load, or the static lock under reduced motion
+const FALLBACK_DONE_MS = 4000
+const REDUCED_MOTION_DONE_MS = 900
 const CLEAR_AFTER_SHAKE_MS = 450
-// 8 hearts evenly around the lock, alternating near/far
-const BURST_OFFSETS = Array.from({ length: 8 }, (_, i) => {
-  const angle = (i / 8) * Math.PI * 2 - Math.PI / 2
-  const radius = i % 2 ? 58 : 78
-  return { x: Math.round(Math.cos(angle) * radius), y: Math.round(Math.sin(angle) * radius) }
-})
+const loadUnlockScene = () => import("./unlock-scene").then((m) => m.UnlockScene)
+const UnlockScene = dynamic(loadUnlockScene, { ssr: false })
 const initialState: UnlockPhotosState = { error: null, unlocked: false, attempt: 0 }
 
 export function PasswordGate({ onDone }: { onDone: () => void }) {
@@ -29,7 +30,13 @@ export function PasswordGate({ onDone }: { onDone: () => void }) {
   const [isDissolving, setIsDissolving] = useState(false)
 
   const errorMessage =
-    state.error === "wrong" ? t.photos.wrongPassword : state.error === "unavailable" ? t.photos.unavailable : null
+    state.error === "wrong"
+      ? t.photos.wrongPassword
+      : state.error === "tooMany"
+        ? t.photos.tooManyAttempts
+        : state.error === "unavailable"
+          ? t.photos.unavailable
+          : null
   const isComplete = password.length === PASSWORD_LENGTH
   const characters = Array.from({ length: PASSWORD_LENGTH }, (_, index) => password.charAt(index))
   const activeIndex = Math.min(password.length, PASSWORD_LENGTH - 1)
@@ -37,7 +44,7 @@ export function PasswordGate({ onDone }: { onDone: () => void }) {
 
   // Wrong code: let the shake play, then empty the boxes for a fresh try
   useEffect(() => {
-    if (state.error !== "wrong") return
+    if (state.error !== "wrong" && state.error !== "tooMany") return
     const timer = window.setTimeout(() => {
       setPassword("")
       inputRef.current?.focus()
@@ -45,15 +52,22 @@ export function PasswordGate({ onDone }: { onDone: () => void }) {
     return () => window.clearTimeout(timer)
   }, [state.attempt, state.error])
 
+  // Fetch three.js while the guest types, so the unlock starts instantly
+  useEffect(() => {
+    loadUnlockScene()
+  }, [])
+
+  const reduceMotion = state.unlocked && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
   useEffect(() => {
     if (!state.unlocked) return
     const dissolveTimer = window.setTimeout(() => setIsDissolving(true), DISSOLVE_AFTER_MS)
-    const doneTimer = window.setTimeout(onDone, DONE_AFTER_MS)
+    const doneTimer = window.setTimeout(onDone, reduceMotion ? REDUCED_MOTION_DONE_MS : FALLBACK_DONE_MS)
     return () => {
       window.clearTimeout(dissolveTimer)
       window.clearTimeout(doneTimer)
     }
-  }, [state.unlocked, onDone])
+  }, [state.unlocked, reduceMotion, onDone])
 
   return (
     <div
@@ -62,36 +76,17 @@ export function PasswordGate({ onDone }: { onDone: () => void }) {
       <form
         ref={formRef}
         action={formAction}
-        className="w-full max-w-md rounded-2xl border border-border/70 bg-card/95 p-6 text-center shadow-2xl sm:p-8"
+        className={`w-full max-w-md rounded-2xl border border-border/70 bg-card/95 p-6 text-center shadow-2xl transition duration-300 sm:p-8 ${state.unlocked && !reduceMotion ? "scale-95 opacity-0" : ""}`}
       >
         {state.unlocked ? (
           <div role="status" className="flex h-72 items-center justify-center">
-            <div className="relative flex h-24 w-24 items-center justify-center">
-              <span
-                className={`absolute inset-0 rounded-full border-2 border-primary ${styles.ring}`}
-                aria-hidden="true"
-              />
-              {BURST_OFFSETS.map((offset, index) => (
-                <Heart
-                  key={index}
-                  aria-hidden="true"
-                  className={`text-primary ${styles.burstHeart}`}
-                  style={
-                    {
-                      "--dx": `${offset.x}px`,
-                      "--dy": `${offset.y}px`,
-                      animationDelay: `${index * 70}ms`,
-                    } as CSSProperties
-                  }
-                />
-              ))}
-              <span
-                className={`relative flex h-20 w-20 items-center justify-center rounded-full bg-primary text-primary-foreground ${styles.unlockPop}`}
-              >
-                <Lock className={`absolute h-8 w-8 ${styles.lockClosed}`} aria-hidden="true" />
-                <LockOpen className={`absolute h-8 w-8 ${styles.lockOpen}`} aria-hidden="true" />
+            {reduceMotion ? (
+              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                <LockOpen className="h-8 w-8" aria-hidden="true" />
               </span>
-            </div>
+            ) : (
+              createPortal(<UnlockScene anchorRef={formRef} onFinish={onDone} />, document.body)
+            )}
             <span className="sr-only">{t.photos.unlocked}</span>
           </div>
         ) : (
@@ -132,7 +127,7 @@ export function PasswordGate({ onDone }: { onDone: () => void }) {
               />
               <div
                 key={state.attempt}
-                className={`grid grid-cols-5 gap-2 sm:gap-3 ${state.error === "wrong" ? styles.shake : ""}`}
+                className={`grid grid-cols-5 gap-2 sm:gap-3 ${state.error === "wrong" || state.error === "tooMany" ? styles.shake : ""}`}
                 aria-hidden="true"
               >
                 {characters.map((character, index) => (
