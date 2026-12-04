@@ -6,7 +6,7 @@ export function VideoCard() {
   const { t } = useI18n()
 
   return (
-    <section aria-label={t.photos.video} aria-disabled="true" className="relative h-[220px] overflow-hidden rounded-2xl border border-border/70 sm:h-auto sm:min-h-0 sm:flex-[0.7]">
+    <section aria-label={t.photos.video} aria-disabled="true" className="relative h-[220px] overflow-hidden rounded-2xl border border-border/70 sm:h-auto sm:min-h-0 sm:flex-[0.5]">
       <Image src="/images/castle-couple.jpg" alt="" fill className="object-cover object-[center_70%] grayscale opacity-50" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/50" />
       <div className="absolute inset-0 flex items-center justify-center p-6">
