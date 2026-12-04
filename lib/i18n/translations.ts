@@ -25,7 +25,7 @@ export const translations = {
       hours: "tundi",
       minutes: "minutit",
       seconds: "sekundit",
-      until: "sellest päevast",
+      until: "pulmapäevast",
     },
     // CTAs
     cta: {
@@ -161,14 +161,14 @@ export const translations = {
     // Landing and gallery pages
     landing: {
       title: "Aitäh, et olid meiega",
-      subtitle: "Siia oleme kogunud ilusaid hetki, mida koos veetsime.",
+      subtitle: "Siit leiad pulmapäeva ilusad hetked. Just sinu tõttu oli see päev nii eriline.",
       galleryCta: "Vaata galeriid",
       lanternHintClick: "Klõpsa, et latern taevasse lennutada",
       lanternHintTap: "Puuduta, et latern taevasse lennutada",
     },
     photos: {
-      title: "Koos veedetud hetked",
-      subtitle: "Vali galerii ja meenuta seda ilusat päeva veel kord.",
+      title: "Pulmapäeva hetked",
+      subtitle: "Vali galerii ja meenuta seda ilusat pulmapäeva veel kord.",
       chooseGallery: "Vali galerii...",
       video: "Pulmavideo",
       comingSoon: "Varsti tulekul",
@@ -255,7 +255,7 @@ export const translations = {
       hours: "hours",
       minutes: "minutes",
       seconds: "seconds",
-      until: "since that day",
+      until: "since the wedding day",
     },
     // CTAs
     cta: {
@@ -391,14 +391,14 @@ export const translations = {
     // Landing and gallery pages
     landing: {
       title: "Thank you for being with us",
-      subtitle: "Here are some of the beautiful moments we shared.",
+      subtitle: "Here you'll find the beautiful moments of the wedding day. You helped make it so special.",
       galleryCta: "View gallery",
       lanternHintClick: "Click to release a lantern into the sky",
       lanternHintTap: "Tap to release a lantern into the sky",
     },
     photos: {
-      title: "Moments we shared",
-      subtitle: "Choose a gallery and relive that beautiful day once more.",
+      title: "Wedding day moments",
+      subtitle: "Choose a gallery and relive that beautiful wedding day once more.",
       chooseGallery: "Choose a gallery...",
       video: "Wedding video",
       comingSoon: "Coming soon",
