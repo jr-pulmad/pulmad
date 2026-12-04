@@ -160,15 +160,15 @@ export const translations = {
     },
     // Landing and gallery pages
     landing: {
-      title: "Aitäh, et olid meiega",
-      subtitle: "Siit leiad pulmapäeva ilusad hetked. Just sinu tõttu oli see päev nii eriline.",
+      title: "Milline päev!",
+      subtitle: "Aitäh, et olid osa sellest.",
       galleryCta: "Vaata galeriid",
       lanternHintClick: "Klõpsa, et latern taevasse lennutada",
       lanternHintTap: "Puuduta, et latern taevasse lennutada",
     },
     photos: {
-      title: "Pulmapäeva hetked",
-      subtitle: "Vali galerii ja meenuta seda ilusat pulmapäeva veel kord.",
+      title: "Head vaatamist!",
+      subtitle: "Vali galerii ja otsi end piltidelt üles. Kes poseeris kõige paremini?",
       chooseGallery: "Vali galerii...",
       video: "Pulmavideo",
       comingSoon: "Varsti tulekul",
@@ -390,15 +390,15 @@ export const translations = {
     },
     // Landing and gallery pages
     landing: {
-      title: "Thank you for being with us",
-      subtitle: "Here you'll find the beautiful moments of the wedding day. You helped make it so special.",
+      title: "What a day!",
+      subtitle: "Thank you for being part of it.",
       galleryCta: "View gallery",
       lanternHintClick: "Click to release a lantern into the sky",
       lanternHintTap: "Tap to release a lantern into the sky",
     },
     photos: {
-      title: "Wedding day moments",
-      subtitle: "Choose a gallery and relive that beautiful wedding day once more.",
+      title: "Happy viewing!",
+      subtitle: "Pick a gallery and find yourself in the photos. Who struck the best pose?",
       chooseGallery: "Choose a gallery...",
       video: "Wedding video",
       comingSoon: "Coming soon",
