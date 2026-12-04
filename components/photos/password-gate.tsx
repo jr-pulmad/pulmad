@@ -12,7 +12,7 @@ import styles from "./password-gate.module.css"
 const PASSWORD_LENGTH = 5
 const PASSWORD_REQUEST_EMAIL = "kirjaordu@gmail.com"
 // The blur lifts when the 3D lock covers the screen; these are fallbacks for reduced motion or a failed 3D load
-const FALLBACK_REVEAL_MS = 3000
+const FALLBACK_REVEAL_MS = 6000
 const REDUCED_MOTION_REVEAL_MS = 600
 const DISSOLVE_MS = 450
 const CLEAR_AFTER_SHAKE_MS = 450
@@ -51,9 +51,11 @@ export function PasswordGate({ onDone }: { onDone: () => void }) {
     return () => window.clearTimeout(timer)
   }, [state.attempt, state.error])
 
-  // Fetch three.js while the guest types, so the unlock starts instantly
+  // Fetch three.js while the guest types, so the unlock starts instantly.
+  // Autofocus only with a mouse: on phones it would pop the keyboard over the page
   useEffect(() => {
     loadUnlockScene()
+    if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus({ preventScroll: true })
   }, [])
 
   // Only read on the client: isPending and unlocked are never true during server rendering
@@ -75,7 +77,7 @@ export function PasswordGate({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className={`absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-background/80 p-4 [-webkit-backdrop-filter:blur(14px)] [backdrop-filter:blur(14px)] ${isDissolving ? styles.dissolve : ""}`}
+      className={`absolute inset-0 z-10 flex items-start justify-center rounded-2xl bg-background/80 p-3 pt-6 sm:items-center sm:p-4 [-webkit-backdrop-filter:blur(14px)] [backdrop-filter:blur(14px)] ${isDissolving ? styles.dissolve : ""}`}
     >
       {/* Mounted while the code is checked, so the 3D scene is ready the moment it's correct */}
       {checking &&
@@ -84,7 +86,7 @@ export function PasswordGate({ onDone }: { onDone: () => void }) {
       <form
         ref={formRef}
         action={formAction}
-        className={`w-full max-w-md rounded-2xl border border-border/70 bg-card/95 p-6 text-center shadow-2xl transition duration-300 sm:p-8 ${state.unlocked && !reduceMotion ? "scale-95 opacity-0" : ""}`}
+        className={`w-full max-w-md rounded-2xl border border-border/70 bg-card/95 p-5 text-center shadow-2xl transition duration-300 sm:p-8 ${state.unlocked && !reduceMotion ? "scale-95 opacity-0" : ""}`}
       >
         {state.unlocked ? (
           <div role="status" className="flex h-72 items-center justify-center">
@@ -100,7 +102,7 @@ export function PasswordGate({ onDone }: { onDone: () => void }) {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-border">
               <Lock className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h2 className="mt-4 font-serif text-3xl">{t.photos.gateTitle}</h2>
+            <h2 className="mt-4 font-serif text-2xl sm:text-3xl">{t.photos.gateTitle}</h2>
             <p className="mt-2 text-sm text-muted-foreground">
               {t.photos.gateText.split("{email}")[0]}
               <strong className="font-medium text-foreground">{PASSWORD_REQUEST_EMAIL}</strong>

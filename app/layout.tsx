@@ -72,7 +72,7 @@ export default async function RootLayout({
         {/* Set the theme before first paint so light-mode visitors don't see a dark flash */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `document.documentElement.classList.add(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")`,
+            __html: `try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.classList.add((t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light")`,
           }}
         />
       </head>

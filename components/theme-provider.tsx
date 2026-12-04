@@ -11,6 +11,9 @@ interface ThemeContextType {
   resolvedTheme: 'light' | 'dark'
 }
 
+// Explicit light/dark choice; absent means follow the system. Also read by the inline script in app/layout.tsx
+export const THEME_STORAGE_KEY = 'theme'
+
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
 export function useTheme() {
@@ -33,7 +36,16 @@ export function ThemeProvider({
   children, 
   defaultTheme = 'system',
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(defaultTheme)
+  const [theme, setThemeState] = useState<Theme>(() => {
+    if (typeof window === 'undefined') return defaultTheme
+    const saved = localStorage.getItem(THEME_STORAGE_KEY)
+    return saved === 'light' || saved === 'dark' ? saved : defaultTheme
+  })
+  const setTheme = (next: Theme) => {
+    setThemeState(next)
+    if (next === 'system') localStorage.removeItem(THEME_STORAGE_KEY)
+    else localStorage.setItem(THEME_STORAGE_KEY, next)
+  }
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('dark')
   const [mounted, setMounted] = useState(false)
 

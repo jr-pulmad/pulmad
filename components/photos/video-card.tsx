@@ -10,7 +10,7 @@ export function VideoCard() {
   const [loaded, setLoaded] = useState(false)
 
   return (
-    <section aria-label={t.photos.video} aria-disabled="true" className="relative h-[220px] overflow-hidden rounded-2xl border bg-muted border-border/70 sm:h-auto sm:min-h-0 sm:flex-[0.5]">
+    <section aria-label={t.photos.video} aria-disabled="true" className="relative aspect-[3/2] overflow-hidden rounded-2xl border bg-muted border-border/70 sm:aspect-auto sm:h-auto sm:min-h-0 sm:flex-[0.5]">
       <Image
         src="/images/castle-couple-card.jpg"
         alt=""

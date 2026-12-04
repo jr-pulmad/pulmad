@@ -46,16 +46,16 @@ export function PhotosView({ unlocked, links }: PhotosViewProps) {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
-      <main className="flex-1 pt-24 pb-12">
+      <main className="flex-1 pt-20 pb-10 sm:pt-24 sm:pb-12">
         <div className="container mx-auto max-w-screen-2xl px-4 sm:px-6">
-          <div className="mb-8">
-            <h1 className="font-serif text-5xl sm:text-6xl">{t.photos.title}</h1>
+          <div className="mb-6 sm:mb-8">
+            <h1 className="font-serif text-4xl sm:text-6xl">{t.photos.title}</h1>
             <p className="mt-3 max-w-xl text-muted-foreground">{t.photos.subtitle}</p>
           </div>
 
           <div className="flex flex-col gap-6 sm:h-[58vh] sm:min-h-[390px] sm:flex-row">
             <section className="relative sm:flex-[2]">
-              <div className="flex h-[58vh] min-h-[390px] flex-col gap-3 sm:h-full sm:min-h-0 sm:flex-row">
+              <div className="flex flex-col gap-3 sm:h-full sm:flex-row">
                 {galleries.map((gallery) => (
                   <GalleryCard key={gallery.title} {...gallery} locked={!unlocked} />
                 ))}

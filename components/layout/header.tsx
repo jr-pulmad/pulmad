@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from "react"
 import { usePathname } from "next/navigation"
 import { useI18n } from "@/lib/i18n/context"
 import { LanguageSwitcher } from "@/components/ui/language-switcher"
+import { ThemeToggle } from "@/components/ui/theme-toggle"
 import { Menu, X, Camera, Info } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -232,6 +233,7 @@ export function Header() {
 
           {/* Right side */}
           <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle variant={showSolidBackground ? "default" : "transparent"} />
             <LanguageSwitcher className="hidden sm:flex" variant={showSolidBackground ? "default" : "transparent"} />
             
             {/* Mobile menu button */}
