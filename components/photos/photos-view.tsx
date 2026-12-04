@@ -43,7 +43,7 @@ export function PhotosView({ unlocked, links }: PhotosViewProps) {
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
       <main className="flex-1 pt-24 pb-12">
-        <div className="container mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mb-8">
             <h1 className="font-serif text-5xl sm:text-6xl">{t.photos.title}</h1>
             <p className="mt-3 max-w-xl text-muted-foreground">{t.photos.subtitle}</p>
