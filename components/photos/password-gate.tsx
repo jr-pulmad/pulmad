@@ -6,7 +6,7 @@ import { unlockPhotos, type UnlockPhotosState } from "@/app/photos/actions"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/lib/i18n/context"
 
-const PASSWORD_LENGTH = 6
+const PASSWORD_LENGTH = 5
 const initialState: UnlockPhotosState = { error: null }
 
 export function PasswordGate() {
@@ -47,7 +47,7 @@ export function PasswordGate() {
             aria-describedby={errorMessage ? "photos-password-error" : undefined}
             className="absolute inset-0 z-10 h-full w-full cursor-text opacity-0"
           />
-          <div className="grid grid-cols-6 gap-2 sm:gap-3" aria-hidden="true">
+          <div className="grid grid-cols-5 gap-2 sm:gap-3" aria-hidden="true">
             {characters.map((character, index) => (
               <span
                 key={index}

@@ -169,7 +169,7 @@ export const translations = {
       subtitle: "Vali galerii, et meie pulmapäeva juurde tagasi pöörduda.",
       chooseGallery: "Vali galerii...",
     video: "Pulmavideo",
-    comingSoon: "Varsti",
+    comingSoon: "Tulemas varsti",
     gateTitle: "Sisesta salasõna",
     gateText: "Galeriid jagame pulmakülalistega. Sisesta salasõna, et fotod avada.",
     passwordLabel: "Salasõna",
