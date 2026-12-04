@@ -1,6 +1,8 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import Link from "next/link"
+import { LANDING_PHOTO, LANDING_PHOTO_SMALL_MEDIA } from "@/lib/landing-photo"
 import { ArrowDown, ArrowRight } from "lucide-react"
 import { useI18n } from "@/lib/i18n/context"
 import { LanternCursor } from "@/components/ui/lantern-cursor"
@@ -8,6 +10,16 @@ import { LanternCursor } from "@/components/ui/lantern-cursor"
 export function ThankYou() {
   const { t } = useI18n()
   const landing = t?.landing
+  const [photo, setPhoto] = useState<"loading" | "loaded" | "cached">("loading")
+
+  // Fade the sharp photo in only once it has arrived; skip the fade when it was already cached
+  useEffect(() => {
+    const image = new Image()
+    image.src = window.matchMedia(LANDING_PHOTO_SMALL_MEDIA).matches ? LANDING_PHOTO.small : LANDING_PHOTO.large
+    if (image.complete) return setPhoto("cached")
+    const show = () => setPhoto("loaded")
+    image.decode().then(show, show)
+  }, [])
 
   if (!landing) {
     return null
@@ -17,7 +29,10 @@ export function ThankYou() {
     <section className="thank-you-section relative isolate -mt-[env(safe-area-inset-top)] min-h-[calc(100dvh_+_env(safe-area-inset-top))] flex items-center justify-center overflow-hidden">
       <LanternCursor />
       <div className="thank-you-background absolute inset-0 z-0 brightness-[0.82]" role="img" aria-label="Johanna ja Rannar">
-        <div className="thank-you-photo absolute inset-0" />
+        <div className="thank-you-photo thank-you-photo--preview absolute inset-0" />
+        <div
+          className={`thank-you-photo thank-you-photo--full absolute inset-0 ${photo !== "loading" ? "is-loaded" : ""} ${photo === "cached" ? "is-instant" : ""}`}
+        />
         <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/20 to-black/65" />
       </div>
 

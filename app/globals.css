@@ -125,7 +125,7 @@
    Container units are the section's own size, so this needs no JS and can't jump on load. */
 .thank-you-background { container-type: size; }
 .thank-you-photo {
-  --ratio: 1.4993; /* castle-couple.jpg height / width */
+  --ratio: 1.4993; /* castle-couple height / width */
   --fx: 0.65; --fy: 0.79; /* the couple */
   --tx: 0.55; --ty: 0.8; /* just right of centre, below the call to action */
   --iw: max(
@@ -137,13 +137,20 @@
     100cqh / var(--ratio) * (1 - var(--ty)) / (1 - var(--fy))
   );
   --ih: calc(var(--iw) * var(--ratio));
-  background-image: url('/images/castle-couple.jpg');
+  background-image: var(--photo);
   background-repeat: no-repeat;
   background-size: var(--iw) var(--ih);
   background-position:
     clamp(calc(100cqw - var(--iw)), calc(100cqw * var(--tx) - var(--iw) * var(--fx)), 0px)
     clamp(calc(100cqh - var(--ih)), calc(100cqh * var(--ty) - var(--ih) * var(--fy)), 0px);
 }
+/* The photo loads gracefully: a tiny inline copy shows blurred at once (never a black screen),
+   then the sharp photo fades in over it once it has arrived */
+.thank-you-photo--preview { --photo: url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAIKADAAQAAAABAAAAMAAAAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmACZjs+EJ+/8AAEQgAMAAgAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/EAB8BAAMBAQEBAQEBAQEAAAAAAAABAgMEBQYHCAkKC//EALURAAIBAgQEAwQHBQQEAAECdwABAgMRBAUhMQYSQVEHYXETIjKBCBRCkaGxwQkjM1LwFWJy0QoWJDThJfEXGBkaJicoKSo1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoKDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uLj5OXm5+jp6vLz9PX29/j5+v/bAEMABAQEBAQEBgQEBgkGBgYJDAkJCQkMDwwMDAwMDxIPDw8PDw8SEhISEhISEhUVFRUVFRkZGRkZHBwcHBwcHBwcHP/bAEMBBAUFBwcHDAcHDB0UEBQdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHf/dAAQAAv/aAAwDAQACEQMRAD8Au/ZFUYAxUT23tXUeHLNvF1ot94fAuoGOCwIG1gMlWz0PsavahoF5o0sX9oRDEg3YBB47g46GgDz57X2qpJYLICrLkV21xawtIWgUqh6AnJFVvsftQB//0PlnQ/G3ibw3f/btCv5bSQL5WYzgFfQjv9a+2fAHjDUvH/haKbWrUeejeU10zAF8dHIxwT0OOK+B1sB5yxRXMTgKGLoWxnGcZK9e3TGa+lvhne+ENO8PQw6nq/8AZ93I7NMkIuMtliBu2xMuQvTBxzzQB9E3egTQNiEide5TnB9DXifijxxeaH4rXQoIo447cK0zTKzbiRuIwvIGCBwM59qv+MviLqGlxzQ+BZpJjK4AmERDKoUYI3AZJI5yK+evE+o+INb1BNUvoZEln+ZmRZCxY9SxweT36DHAoA//0fjmO6v0ARJpEUdMORXXaR4p1G0/cysbkn+KaUgL+fFcRuwcHBp6sQRg4oA9+E9wuh2OtfarWRru4MTQxS5eNRn5j9SPWteMu4yJd30//XXhel63LaSDzbgqg6gRqxPtyK65PHenKwV4HUDuuDn+WPwoA//Z'); filter: blur(24px); transform: scale(1.08); }
+.thank-you-photo--full { --photo: url('/images/castle-couple-2000.webp'); opacity: 0; transition: opacity 900ms ease-out; }
+.thank-you-photo--full.is-loaded { opacity: 1; }
+.thank-you-photo--full.is-instant { transition: none; }
+@media (max-width: 820px) { .thank-you-photo--full { --photo: url('/images/castle-couple-1400.webp'); } }
 /* Landscape shows only a thin band of this portrait photo: centring the couple sideways would cost a big zoom,
    so keep them a little right of centre and lower, below the call to action */
 @media (min-aspect-ratio: 1/1) {
