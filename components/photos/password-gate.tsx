@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState, useEffect, useRef, useState } from "react"
+import { useActionState, useCallback, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import dynamic from "next/dynamic"
 import { Heart, Lock, LockOpen } from "lucide-react"
@@ -11,11 +11,10 @@ import styles from "./password-gate.module.css"
 
 const PASSWORD_LENGTH = 5
 const PASSWORD_REQUEST_EMAIL = "kirjaordu@gmail.com"
-// Blur fades while the 3D lock flies at the viewer; the scene itself calls onDone when it ends
-const DISSOLVE_AFTER_MS = 1100
-// Fallback if the 3D chunk fails to load, or the static lock under reduced motion
-const FALLBACK_DONE_MS = 4000
-const REDUCED_MOTION_DONE_MS = 900
+// The blur lifts when the 3D lock covers the screen; these are fallbacks for reduced motion or a failed 3D load
+const FALLBACK_REVEAL_MS = 3000
+const REDUCED_MOTION_REVEAL_MS = 600
+const DISSOLVE_MS = 450
 const CLEAR_AFTER_SHAKE_MS = 450
 const loadUnlockScene = () => import("./unlock-scene").then((m) => m.UnlockScene)
 const UnlockScene = dynamic(loadUnlockScene, { ssr: false })
@@ -57,22 +56,31 @@ export function PasswordGate({ onDone }: { onDone: () => void }) {
     loadUnlockScene()
   }, [])
 
-  const reduceMotion = state.unlocked && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  // Only read on the client: isPending and unlocked are never true during server rendering
+  const checking = isPending || state.unlocked
+  const reduceMotion = checking && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  const reveal = useCallback(() => setIsDissolving(true), [])
 
   useEffect(() => {
     if (!state.unlocked) return
-    const dissolveTimer = window.setTimeout(() => setIsDissolving(true), DISSOLVE_AFTER_MS)
-    const doneTimer = window.setTimeout(onDone, reduceMotion ? REDUCED_MOTION_DONE_MS : FALLBACK_DONE_MS)
-    return () => {
-      window.clearTimeout(dissolveTimer)
-      window.clearTimeout(doneTimer)
-    }
-  }, [state.unlocked, reduceMotion, onDone])
+    const timer = window.setTimeout(reveal, reduceMotion ? REDUCED_MOTION_REVEAL_MS : FALLBACK_REVEAL_MS)
+    return () => window.clearTimeout(timer)
+  }, [state.unlocked, reduceMotion, reveal])
+
+  useEffect(() => {
+    if (!isDissolving) return
+    const timer = window.setTimeout(onDone, DISSOLVE_MS)
+    return () => window.clearTimeout(timer)
+  }, [isDissolving, onDone])
 
   return (
     <div
       className={`absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-background/80 p-4 [-webkit-backdrop-filter:blur(14px)] [backdrop-filter:blur(14px)] ${isDissolving ? styles.dissolve : ""}`}
     >
+      {/* Mounted while the code is checked, so the 3D scene is ready the moment it's correct */}
+      {checking &&
+        !reduceMotion &&
+        createPortal(<UnlockScene anchorRef={formRef} play={state.unlocked} onCovered={reveal} />, document.body)}
       <form
         ref={formRef}
         action={formAction}
@@ -80,12 +88,10 @@ export function PasswordGate({ onDone }: { onDone: () => void }) {
       >
         {state.unlocked ? (
           <div role="status" className="flex h-72 items-center justify-center">
-            {reduceMotion ? (
+            {reduceMotion && (
               <span className="flex h-20 w-20 items-center justify-center rounded-full bg-primary text-primary-foreground">
                 <LockOpen className="h-8 w-8" aria-hidden="true" />
               </span>
-            ) : (
-              createPortal(<UnlockScene anchorRef={formRef} onFinish={onDone} />, document.body)
             )}
             <span className="sr-only">{t.photos.unlocked}</span>
           </div>
