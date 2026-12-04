@@ -35,7 +35,7 @@ export function PasswordGate() {
           <input
             id="photos-password"
             name="code"
-            type="password"
+            type="text"
             value={password}
             onChange={(event) => setPassword(event.target.value.slice(0, PASSWORD_LENGTH))}
             maxLength={PASSWORD_LENGTH}
@@ -51,9 +51,12 @@ export function PasswordGate() {
             {characters.map((character, index) => (
               <span
                 key={index}
-                className={`flex aspect-square items-center justify-center rounded-lg border bg-background/60 text-2xl transition ${index === activeIndex ? "border-ring ring-2 ring-ring/30" : "border-border"}`}
+                className={`relative flex aspect-square items-center justify-center rounded-lg border bg-background/60 text-2xl transition ${index === activeIndex ? "border-ring ring-2 ring-ring/30" : "border-border"}`}
               >
-                {character ? "•" : ""}
+                {character}
+                {index === activeIndex && password.length < PASSWORD_LENGTH && (
+                  <span className="absolute h-7 w-px animate-pulse bg-foreground" />
+                )}
               </span>
             ))}
           </div>
