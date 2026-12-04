@@ -167,9 +167,12 @@ export function UnlockScene({ anchorRef, play, onCovered }: UnlockSceneProps) {
     const arc = mesh(new THREE.TorusGeometry(R, tube, 24, 56, Math.PI), silver)
     arc.position.y = legLength
     shackle.add(arc)
+    // The hinge (left) leg runs deep into the body, so after the snap it still sits in its hole
+    const hingeDepth = 0.6
     for (const x of [-R, R]) {
-      const leg = mesh(new THREE.CylinderGeometry(tube, tube, legLength, 24), silver)
-      leg.position.set(x, legLength / 2, 0)
+      const depth = x < 0 ? hingeDepth : 0
+      const leg = mesh(new THREE.CylinderGeometry(tube, tube, legLength + depth, 24), silver)
+      leg.position.set(x, (legLength - depth) / 2, 0)
       shackle.add(leg)
     }
     pivot.add(shackle)
