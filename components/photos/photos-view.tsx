@@ -48,12 +48,12 @@ export function PhotosView({ unlocked, links }: PhotosViewProps) {
       <Header />
       <main className="flex-1 pt-20 pb-10 sm:pt-24 sm:pb-12">
         <div className="container mx-auto max-w-screen-2xl px-4 sm:px-6">
-          <div className="mb-6 sm:mb-8">
+          <div className="page-enter mb-6 sm:mb-8">
             <h1 className="font-serif text-4xl sm:text-6xl">{t.photos.title}</h1>
             <p className="mt-3 max-w-xl text-muted-foreground">{t.photos.subtitle}</p>
           </div>
 
-          <div className="flex flex-col gap-6 sm:h-[58vh] sm:min-h-[390px] sm:flex-row">
+          <div className="page-enter flex flex-col gap-6 [animation-delay:120ms] sm:h-[58vh] sm:min-h-[390px] sm:flex-row">
             <section className="relative sm:flex-[2]">
               <div className="flex flex-col gap-3 sm:h-full sm:flex-row">
                 {galleries.map((gallery) => (

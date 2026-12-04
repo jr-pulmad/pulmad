@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { useRouter } from "next/navigation"
 import { useI18n } from "@/lib/i18n/context"
 
 const LANTERN_SIZE = 76
@@ -18,8 +17,6 @@ const MAX_EMBERS = 40
 const MAX_RELEASED = 14
 const AMBIENT_COUNT = 4
 const HINT_DELAY = 2.5
-const CTA_BURST = 7
-const CTA_NAVIGATE_MS = 900
 
 type Ember = { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; seed: number }
 type SkyLantern = { x: number; y: number; vx: number; vy: number; scale: number; age: number; seed: number; tilt: number; ambient: boolean }
@@ -36,7 +33,6 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 
 export function LanternCursor() {
   const { t: copy } = useI18n()
-  const router = useRouter()
   const [hint, setHint] = useState<"click" | "tap" | null>(null)
   const hintRef = useRef<HTMLParagraphElement>(null)
   const lanternRef = useRef<HTMLDivElement>(null)
@@ -60,7 +56,6 @@ export function LanternCursor() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const fine = window.matchMedia("(pointer: fine)").matches
     setHint(fine ? "click" : "tap")
-    router.prefetch("/photos")
 
     let width = 0
     let height = 0
@@ -372,34 +367,6 @@ export function LanternCursor() {
       if (fromCursor) relitAt = performance.now() / 1000
       released = true
     }
-    // Pressing the button sends a cluster of lanterns up from it, then opens the photos.
-    // Capture phase, so it runs before the link's own navigation; modified clicks still open a new tab
-    const launch = (event: MouseEvent) => {
-      const link = (event.target as HTMLElement).closest<HTMLAnchorElement>("[data-lantern-cta] a")
-      if (!link || !cta || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-      event.preventDefault()
-      event.stopPropagation()
-      if (released && sky.some((l) => !l.ambient && l.age < 1.6)) return // already launching
-      const rect = landing.getBoundingClientRect()
-      const r = cta.getBoundingClientRect()
-      for (let i = 0; i < CTA_BURST; i++) {
-        sky.push({
-          x: r.left - rect.left + r.width * ((i + 0.5) / CTA_BURST) + (Math.random() - 0.5) * 16,
-          y: r.top - rect.top + r.height / 2 + (Math.random() - 0.5) * 10,
-          vx: (i / (CTA_BURST - 1) - 0.5) * 40,
-          vy: -40 - Math.random() * 40,
-          scale: 0.5 + Math.random() * 0.4,
-          age: 1.2,
-          seed: Math.random() * 10,
-          tilt: 0,
-          ambient: false,
-        })
-      }
-      cta.classList.add("is-launching")
-      released = true
-      window.setTimeout(() => router.push(link.getAttribute("href") ?? "/photos"), CTA_NAVIGATE_MS)
-    }
-
     const observer = new IntersectionObserver(
       ([entry]) => {
         inLanding = entry.isIntersecting
@@ -412,7 +379,6 @@ export function LanternCursor() {
     start()
     window.addEventListener("pointermove", move)
     window.addEventListener("click", release)
-    window.addEventListener("click", launch, true)
     window.addEventListener("resize", resize)
     document.documentElement.addEventListener("pointerleave", leave)
     return () => {
@@ -420,12 +386,11 @@ export function LanternCursor() {
       observer.disconnect()
       window.removeEventListener("pointermove", move)
       window.removeEventListener("click", release)
-      window.removeEventListener("click", launch, true)
       if (cta) cta.style.transform = ""
       window.removeEventListener("resize", resize)
       document.documentElement.removeEventListener("pointerleave", leave)
     }
-  }, [router])
+  }, [])
 
   return (
     <>
