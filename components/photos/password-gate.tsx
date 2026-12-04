@@ -117,13 +117,13 @@ export function PasswordGate({ onDone }: { onDone: () => void }) {
                 type="text"
                 value={password}
                 onChange={(event) => {
-                  const next = event.target.value.slice(0, PASSWORD_LENGTH)
+                  const next = event.target.value.toUpperCase().slice(0, PASSWORD_LENGTH)
                   setPassword(next)
                   if (next.length === PASSWORD_LENGTH) formRef.current?.requestSubmit()
                 }}
                 maxLength={PASSWORD_LENGTH}
                 autoComplete="off"
-                autoCapitalize="off"
+                autoCapitalize="characters"
                 spellCheck={false}
                 required
                 aria-invalid={errorMessage ? true : undefined}

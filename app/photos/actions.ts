@@ -15,7 +15,7 @@ export async function unlockPhotos(state: UnlockPhotosState, formData: FormData)
   if (!expected) return { error: "unavailable", unlocked: false, attempt }
 
   const candidate = formData.get("code")
-  if (typeof candidate !== "string" || !passwordMatches(candidate, expected)) {
+  if (typeof candidate !== "string" || !passwordMatches(candidate.toUpperCase(), expected.toUpperCase())) {
     return { error: "wrong", unlocked: false, attempt }
   }
 
