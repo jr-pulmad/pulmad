@@ -163,6 +163,8 @@ export const translations = {
       title: "Aitäh, et olid meiega",
       subtitle: "Meie päeva ilusamad hetked jäävad siia meenutamiseks.",
       galleryCta: "Vaata galeriid",
+      lanternHintClick: "Klõpsa, et latern taevasse lennutada",
+      lanternHintTap: "Puuduta, et latern taevasse lennutada",
     },
     photos: {
       title: "Meie päeva hetked",
@@ -391,6 +393,8 @@ export const translations = {
       title: "Thank you for being with us",
       subtitle: "The most beautiful moments from our day remain here to remember.",
       galleryCta: "View gallery",
+      lanternHintClick: "Click to release a lantern into the sky",
+      lanternHintTap: "Tap to release a lantern into the sky",
     },
     photos: {
       title: "Moments from our day",

@@ -1,16 +1,25 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { useI18n } from "@/lib/i18n/context"
 
 const LANTERN_SIZE = 76
 // Fuel cell relative to the cursor, before tilt. Like a real sky lantern it sits at the centre of the
 // bottom opening, on the crossbar. Measured from the rendered image: body centre is 13px left of the
 // cursor (the image's translateX(-5px) plus its own off-centre body), crossbar is 30px below
 const FUEL_OFFSET = { x: -13, y: 29 }
+// Same points in the 192px sprite, for lanterns drawn on the canvas
+const SPRITE = { size: 192, bodyX: 95.5, bodyY: 95.5, fuelY: 172 }
+const DUSK = { fine: 0.5, coarse: 0.36, fadeIn: 1.6 }
+const LIGHT_RADIUS = 380
+const TRAIL_LIFE = 2.2
 const MAX_EMBERS = 40
-const REVEAL_RADIUS = 390
+const MAX_RELEASED = 14
+const AMBIENT_COUNT = 4
 
 type Ember = { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; seed: number }
+type SkyLantern = { x: number; y: number; vx: number; vy: number; scale: number; age: number; seed: number; tilt: number; ambient: boolean }
+type TrailPoint = { x: number; y: number; born: number }
 
 // Smooth, irregular 0..1 flicker: incommensurate sines never line up into a visible loop
 function flicker(t: number) {
@@ -19,56 +28,90 @@ function flicker(t: number) {
   return 0.5 + 0.35 * n * (0.6 + 0.4 * gust)
 }
 
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+
 export function LanternCursor() {
-  const [visible, setVisible] = useState(false)
+  const { t: copy } = useI18n()
+  const [hint, setHint] = useState<"click" | "tap" | null>(null)
+  const [hintGone, setHintGone] = useState(false)
   const lanternRef = useRef<HTMLDivElement>(null)
   const imageRef = useRef<HTMLImageElement>(null)
   const glowRef = useRef<HTMLSpanElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const flameRef = useRef<HTMLCanvasElement>(null)
+  const duskRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    const landing = document.querySelector(".thank-you-section")
+    const landing = document.querySelector<HTMLElement>(".thank-you-section")
     const lantern = lanternRef.current!
     const image = imageRef.current!
     const glow = glowRef.current!
-    const canvas = canvasRef.current!
-    const ctx = canvas.getContext("2d")
-    if (!landing || !ctx || !window.matchMedia("(pointer: fine)").matches) return
+    const flameCanvas = flameRef.current!
+    const duskCanvas = duskRef.current!
+    const ctx = flameCanvas.getContext("2d")
+    const dusk = duskCanvas.getContext("2d")
+    if (!landing || !ctx || !dusk) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const fine = window.matchMedia("(pointer: fine)").matches
+    const hintTimer = window.setTimeout(() => setHint(fine ? "click" : "tap"), 2500)
 
-    const root = document.documentElement.style
+    let width = 0
+    let height = 0
     let inLanding = true
-    let active = false
+    let running = false
+    let pointerIn = false
     let pointer = { x: -100, y: -100 }
     let last = { x: -100, y: -100 }
     let targetTilt = 0
     let tilt = 0
     let velocityX = 0
     let lean = 0
+    let relitAt = -10
     let embers: Ember[] = []
     let emberDebt = 0
+    let trail: TrailPoint[] = []
+    let sky: SkyLantern[] = []
     let frame = 0
     let previous = performance.now()
+    let startedAt = -1
 
     const resize = () => {
+      // Canvases cover the landing only, so the dusk never spills onto the next section
+      width = landing.clientWidth
+      height = landing.clientHeight
       const dpr = Math.min(window.devicePixelRatio, 2)
-      canvas.width = window.innerWidth * dpr
-      canvas.height = window.innerHeight * dpr
+      flameCanvas.width = width * dpr
+      flameCanvas.height = height * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      // The dusk layer is all soft gradients: half resolution looks the same and is 4x cheaper
+      duskCanvas.width = width / 2
+      duskCanvas.height = height / 2
+      dusk.setTransform(0.5, 0, 0, 0.5, 0, 0)
     }
     resize()
 
-    const drawFlame = (x: number, y: number, f: number) => {
-      const height = 15 + 12 * f
-      const width = 5 + 2 * f
-      const tipX = x + lean + Math.sin(performance.now() / 90) * 1.2 * f
+    const spawnAmbient = (initial: boolean): SkyLantern => ({
+      x: width * (0.08 + Math.random() * 0.84),
+      y: initial ? height * (0.08 + Math.random() * 0.32) : height * (0.4 + Math.random() * 0.08),
+      vx: (Math.random() - 0.5) * 4,
+      vy: -(6 + Math.random() * 7),
+      scale: 0.16 + Math.random() * 0.14,
+      age: initial ? Math.random() * 3 : 0,
+      seed: Math.random() * 10,
+      tilt: 0,
+      ambient: true,
+    })
+    sky = Array.from({ length: AMBIENT_COUNT }, () => spawnAmbient(true))
 
-      // Warm light the flame casts inside the paper
-      const halo = ctx.createRadialGradient(x, y - height * 0.6, 0, x, y - height * 0.6, LANTERN_SIZE * 0.75)
+    const drawFlame = (x: number, y: number, f: number, s: number, leanPx: number, now: number) => {
+      const height = (15 + 12 * f) * s
+      const width = (5 + 2 * f) * s
+      const tipX = x + leanPx + Math.sin(now / 90) * 1.2 * f * s
+
+      const halo = ctx.createRadialGradient(x, y - height * 0.6, 0, x, y - height * 0.6, LANTERN_SIZE * 0.75 * s)
       halo.addColorStop(0, `rgba(255, 170, 60, ${0.32 + 0.25 * f})`)
       halo.addColorStop(1, "rgba(255, 120, 30, 0)")
       ctx.fillStyle = halo
-      ctx.fillRect(x - LANTERN_SIZE, y - LANTERN_SIZE * 1.5, LANTERN_SIZE * 2, LANTERN_SIZE * 2)
+      ctx.fillRect(x - LANTERN_SIZE * s, y - LANTERN_SIZE * 1.5 * s, LANTERN_SIZE * 2 * s, LANTERN_SIZE * 2 * s)
 
       const teardrop = (w: number, h: number, tip: number) => {
         ctx.beginPath()
@@ -78,16 +121,14 @@ export function LanternCursor() {
         ctx.quadraticCurveTo(x, y + w * 0.9, x - w, y)
         ctx.fill()
       }
-      // Outer flame: orange body fading to red edges
-      ctx.filter = "blur(1.5px)"
+      ctx.filter = `blur(${1.5 * s}px)`
       const body = ctx.createLinearGradient(x, y, tipX, y - height)
       body.addColorStop(0, "rgba(255, 150, 40, 0.95)")
       body.addColorStop(0.55, "rgba(255, 90, 20, 0.75)")
       body.addColorStop(1, "rgba(200, 40, 10, 0)")
       ctx.fillStyle = body
       teardrop(width, height, tipX)
-      // Inner core: white-hot at the base
-      ctx.filter = "blur(0.8px)"
+      ctx.filter = `blur(${0.8 * s}px)`
       const core = ctx.createLinearGradient(x, y, tipX, y - height * 0.6)
       core.addColorStop(0, "rgba(255, 255, 235, 1)")
       core.addColorStop(0.6, "rgba(255, 225, 140, 0.85)")
@@ -95,12 +136,36 @@ export function LanternCursor() {
       ctx.fillStyle = core
       teardrop(width * 0.5, height * 0.6, x + (tipX - x) * 0.6)
       ctx.filter = "none"
-      // Glowing fuel cell
-      const cell = ctx.createRadialGradient(x, y + 1, 0, x, y + 1, 5)
+      const cell = ctx.createRadialGradient(x, y + 1, 0, x, y + 1, 5 * s)
       cell.addColorStop(0, "rgba(255, 240, 200, 0.95)")
       cell.addColorStop(1, "rgba(255, 140, 40, 0)")
       ctx.fillStyle = cell
-      ctx.fillRect(x - 6, y - 5, 12, 12)
+      ctx.fillRect(x - 6 * s, y - 5 * s, 12 * s, 12 * s)
+    }
+
+    // A lantern drawn on the canvas, centred on its body; the canvas is screen-blended like the cursor image
+    const drawSkyLantern = (l: SkyLantern, f: number, alpha: number, now: number) => {
+      const k = (LANTERN_SIZE / SPRITE.size) * l.scale
+      ctx.save()
+      ctx.globalAlpha = alpha
+      ctx.translate(l.x, l.y)
+      ctx.rotate((l.tilt * Math.PI) / 180)
+      ctx.filter = `brightness(${0.88 + 0.28 * f})`
+      ctx.drawImage(image, -SPRITE.bodyX * k, -SPRITE.bodyY * k, SPRITE.size * k, SPRITE.size * k)
+      ctx.filter = "none"
+      drawFlame(0, (SPRITE.fuelY - SPRITE.bodyY) * k, f, l.scale, 0, now)
+      ctx.restore()
+    }
+
+    // Soft hole in the dusk layer: light from a lantern
+    const light = (x: number, y: number, r: number, strength: number) => {
+      if (r <= 0 || strength <= 0) return
+      const g = dusk.createRadialGradient(x, y, 0, x, y, r)
+      g.addColorStop(0, `rgba(0, 0, 0, ${strength})`)
+      g.addColorStop(0.35, `rgba(0, 0, 0, ${strength * 0.85})`)
+      g.addColorStop(1, "rgba(0, 0, 0, 0)")
+      dusk.fillStyle = g
+      dusk.fillRect(x - r, y - r, r * 2, r * 2)
     }
 
     const tick = (now: number) => {
@@ -108,43 +173,92 @@ export function LanternCursor() {
       const dt = Math.min(0.05, (now - previous) / 1000)
       previous = now
       const t = now / 1000
+      if (startedAt < 0) startedAt = t
       const f = flicker(t)
+      // Everything is drawn in landing coordinates; the pointer is in viewport coordinates
+      const rect = landing.getBoundingClientRect()
+      const px = pointer.x - rect.left
+      const py = pointer.y - rect.top
 
-      // Tilt follows movement and settles back; the flame leans away from the motion
+      // Cursor lantern: tilts with movement and settles; the flame leans away from the motion
       targetTilt *= Math.exp(-dt * 6)
       tilt += (targetTilt - tilt) * (1 - Math.exp(-dt * 10))
       velocityX *= Math.exp(-dt * 8)
       lean += (Math.max(-9, Math.min(9, -velocityX * 0.012)) - lean) * (1 - Math.exp(-dt * 12))
+      const relight = clamp01((t - relitAt) / 0.9)
+      const showCursor = fine && pointerIn && inLanding
       lantern.style.transform = `translate(-50%, -50%) rotate(${tilt}deg)`
-
-      // Light on the paper and on the scene breathes with the flame
+      lantern.style.opacity = showCursor ? String(relight) : "0"
       image.style.filter = `saturate(1.1) contrast(1.08) brightness(${0.88 + 0.28 * f}) drop-shadow(0 0 ${8 + 8 * f}px rgba(255, 180, 70, 0.9))`
-      glow.style.opacity = String(0.7 + 0.35 * f)
+      glow.style.opacity = String((0.7 + 0.35 * f) * relight)
       glow.style.transform = `scale(${0.95 + 0.08 * f})`
-      root.setProperty("--lantern-r", `${REVEAL_RADIUS * (0.95 + 0.08 * f)}px`)
 
       const rad = (tilt * Math.PI) / 180
-      const fx = pointer.x + FUEL_OFFSET.x * Math.cos(rad) - FUEL_OFFSET.y * Math.sin(rad)
-      const fy = pointer.y + FUEL_OFFSET.x * Math.sin(rad) + FUEL_OFFSET.y * Math.cos(rad)
+      const fx = px + FUEL_OFFSET.x * Math.cos(rad) - FUEL_OFFSET.y * Math.sin(rad)
+      const fy = py + FUEL_OFFSET.x * Math.sin(rad) + FUEL_OFFSET.y * Math.cos(rad)
 
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
+      // Light lingers where the lantern has been, like a long exposure
+      const lastTrail = trail[trail.length - 1]
+      if (showCursor && (!lastTrail || Math.hypot(px - lastTrail.x, py - lastTrail.y) > 36)) {
+        trail.push({ x: px, y: py, born: t })
+      }
+      trail = trail.filter((p) => t - p.born < TRAIL_LIFE)
+
+      // Released lanterns rise, sway and shrink into the distance; ambient ones drift and respawn
+      for (const l of sky) {
+        l.age += dt
+        if (!l.ambient) l.vy = Math.max(-75, l.vy - 7 * dt)
+        l.x += (l.vx + Math.sin(t * 0.8 + l.seed) * (l.ambient ? 3 : 10)) * dt
+        l.y += l.vy * dt
+        l.tilt = Math.sin(t * 0.9 + l.seed) * (l.ambient ? 4 : 7)
+        if (!l.ambient) l.scale = Math.max(0.2, l.scale - dt * 0.07)
+      }
+      sky = sky.filter((l) => l.y > -120 && (l.ambient || l.age < 14))
+      while (sky.filter((l) => l.ambient).length < AMBIENT_COUNT) sky.push(spawnAmbient(false))
+      const skyAlpha = (l: SkyLantern) => clamp01(l.age / 1.5) * (l.ambient ? 0.75 : clamp01((14 - l.age) / 3)) * clamp01((l.y + 120) / 200)
+
+      // Dusk: blue hour fades in, lanterns punch soft warm holes in it
+      const duskAlpha = (fine ? DUSK.fine : DUSK.coarse) * clamp01((t - startedAt) / DUSK.fadeIn)
+      dusk.globalCompositeOperation = "source-over"
+      dusk.clearRect(0, 0, width, height)
+      dusk.fillStyle = `rgba(8, 13, 30, ${duskAlpha})`
+      dusk.fillRect(0, 0, width, height)
+      dusk.globalCompositeOperation = "destination-out"
+      if (showCursor) light(px - 13, py, LIGHT_RADIUS * (0.95 + 0.08 * f) * (0.5 + 0.5 * relight), 1)
+      for (const p of trail) {
+        const k = (t - p.born) / TRAIL_LIFE
+        light(p.x - 13, p.y, LIGHT_RADIUS * 0.6 * (1 - k * 0.5), 0.55 * (1 - k) ** 1.5)
+      }
+      for (const l of sky) light(l.x, l.y, (l.ambient ? 110 : 220) * l.scale * (0.95 + 0.1 * f), skyAlpha(l) * 0.9)
+
+      // Flames, sky lanterns and warm light are added on the screen-blended canvas
+      ctx.clearRect(0, 0, width, height)
       ctx.globalCompositeOperation = "lighter"
-      drawFlame(fx, fy, f)
+      for (const l of sky) drawSkyLantern(l, flicker(t + l.seed), skyAlpha(l), now)
+      if (showCursor) {
+        const pool = ctx.createRadialGradient(px - 13, py, 0, px - 13, py, 320)
+        pool.addColorStop(0, `rgba(255, 170, 80, ${(0.1 + 0.05 * f) * relight})`)
+        pool.addColorStop(1, "rgba(255, 140, 60, 0)")
+        ctx.fillStyle = pool
+        ctx.fillRect(px - 333, py - 320, 640, 640)
+        ctx.globalAlpha = relight
+        drawFlame(fx, fy, f, 1, lean, now)
+        ctx.globalAlpha = 1
 
-      // A few embers drift up from the fuel cell and are left behind as the lantern moves
-      emberDebt += dt * (3 + Math.min(10, Math.abs(velocityX) * 0.01))
-      while (emberDebt > 1 && embers.length < MAX_EMBERS) {
-        emberDebt -= 1
-        embers.push({
-          x: fx + (Math.random() - 0.5) * 4,
-          y: fy - 4,
-          vx: (Math.random() - 0.5) * 14,
-          vy: -18 - Math.random() * 26,
-          age: 0,
-          life: 0.8 + Math.random() * 1.1,
-          size: 0.7 + Math.random() * 1.1,
-          seed: Math.random() * 10,
-        })
+        emberDebt += dt * (3 + Math.min(10, Math.abs(velocityX) * 0.01)) * relight
+        while (emberDebt > 1 && embers.length < MAX_EMBERS) {
+          emberDebt -= 1
+          embers.push({
+            x: fx + (Math.random() - 0.5) * 4,
+            y: fy - 4,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -18 - Math.random() * 26,
+            age: 0,
+            life: 0.8 + Math.random() * 1.1,
+            size: 0.7 + Math.random() * 1.1,
+            seed: Math.random() * 10,
+          })
+        }
       }
       embers = embers.filter((e) => (e.age += dt) < e.life)
       for (const e of embers) {
@@ -163,63 +277,100 @@ export function LanternCursor() {
     }
 
     const start = () => {
-      if (active) return
-      active = true
+      if (running) return
+      running = true
       previous = performance.now()
       frame = requestAnimationFrame(tick)
-      setVisible(true)
     }
     const stop = () => {
-      if (!active) return
-      active = false
+      if (!running) return
+      running = false
       cancelAnimationFrame(frame)
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
+      ctx.clearRect(0, 0, width, height)
+      dusk.clearRect(0, 0, width, height)
+      lantern.style.opacity = "0"
       embers = []
-      setVisible(false)
+      trail = []
     }
 
     const move = (event: PointerEvent) => {
-      if (!inLanding) return
+      if (!fine || event.pointerType !== "mouse") return
       const dx = event.clientX - last.x
       const dy = event.clientY - last.y
       last = { x: event.clientX, y: event.clientY }
       pointer = last
+      pointerIn = true
       targetTilt = Math.max(-30, Math.min(30, dx * 1.15 - dy * 0.32))
       velocityX = velocityX * 0.6 + dx * 60 * 0.4
       lantern.style.left = `${pointer.x}px`
       lantern.style.top = `${pointer.y}px`
-      root.setProperty("--lantern-x", `${pointer.x}px`)
-      root.setProperty("--lantern-y", `${pointer.y}px`)
-      start()
     }
+    const leave = () => {
+      pointerIn = false
+    }
+    // Clicking the photo (not a link or button) lets the lantern go; a new one lights up in its place
+    const release = (event: MouseEvent) => {
+      const target = event.target as HTMLElement
+      if (!inLanding || !landing.contains(target) || target.closest("a, button, input, textarea, select, label")) return
+      if (sky.filter((l) => !l.ambient).length >= MAX_RELEASED) return
+      const fromCursor = fine && pointerIn
+      const rect = landing.getBoundingClientRect()
+      sky.push({
+        x: (fromCursor ? pointer.x - 13 : event.clientX) - rect.left,
+        y: event.clientY - rect.top,
+        vx: (Math.random() - 0.5) * 12,
+        vy: -22,
+        scale: fromCursor ? 1 : 0.8,
+        age: 1.5, // already fully lit
+        seed: Math.random() * 10,
+        tilt: fromCursor ? tilt : 0,
+        ambient: false,
+      })
+      if (fromCursor) relitAt = performance.now() / 1000
+      setHintGone(true)
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         inLanding = entry.isIntersecting
-        if (!inLanding) stop()
+        if (inLanding) start()
+        else stop()
       },
       { threshold: 0.15 },
     )
     observer.observe(landing)
+    start()
     window.addEventListener("pointermove", move)
+    window.addEventListener("click", release)
     window.addEventListener("resize", resize)
-    document.documentElement.addEventListener("pointerleave", stop)
+    document.documentElement.addEventListener("pointerleave", leave)
     return () => {
       stop()
+      window.clearTimeout(hintTimer)
       observer.disconnect()
       window.removeEventListener("pointermove", move)
+      window.removeEventListener("click", release)
       window.removeEventListener("resize", resize)
-      document.documentElement.removeEventListener("pointerleave", stop)
+      document.documentElement.removeEventListener("pointerleave", leave)
     }
   }, [])
 
   return (
     <>
-      <div aria-hidden="true" className={`lantern-reveal ${visible ? "is-visible" : ""}`} />
-      <canvas ref={canvasRef} aria-hidden="true" className="lantern-cursor-flame" />
-      <div ref={lanternRef} aria-hidden="true" className={`lantern-cursor ${visible ? "is-visible" : ""}`}>
+      <canvas ref={duskRef} aria-hidden="true" className="lantern-dusk" />
+      <canvas ref={flameRef} aria-hidden="true" className="lantern-cursor-flame" />
+      <div ref={lanternRef} aria-hidden="true" className="lantern-cursor">
         <span ref={glowRef} className="lantern-cursor__glow" />
         <img ref={imageRef} className="lantern-cursor__image" src="/images/sky-lantern-cursor-sm.png" alt="" />
       </div>
+      {hint && (
+        <p
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 bottom-20 z-10 text-center text-[11px] uppercase tracking-[0.3em] text-white/60 transition-opacity duration-1000 ${hintGone ? "opacity-0" : "opacity-100"}`}
+        >
+          {hint === "click" ? copy.landing.lanternHintClick : copy.landing.lanternHintTap}
+        </p>
+      )}
     </>
   )
 }

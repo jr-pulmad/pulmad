@@ -16,17 +16,8 @@ export function ThankYou() {
   return (
     <section className="thank-you-section relative isolate -mt-[env(safe-area-inset-top)] min-h-[calc(100dvh_+_env(safe-area-inset-top))] flex items-center justify-center overflow-hidden">
       <LanternCursor />
-      <div
-        className="thank-you-background absolute inset-0 z-0 bg-cover bg-center bg-no-repeat brightness-[0.82]"
-        style={{
-          backgroundImage: "url('/images/castle-couple.jpg')",
-          backgroundSize: "cover",
-          backgroundRepeat: "no-repeat",
-          backgroundPosition: "center 62%",
-        }}
-        role="img"
-        aria-label="Johanna ja Rannar"
-      >
+      <div className="thank-you-background absolute inset-0 z-0 brightness-[0.82]" role="img" aria-label="Johanna ja Rannar">
+        <div className="thank-you-photo absolute inset-0" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/20 to-black/65" />
       </div>
 

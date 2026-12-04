@@ -120,34 +120,45 @@
 .thank-you-section, .thank-you-section a, .thank-you-section button { cursor: none; }
 .thank-you-section .cursor-pointer { cursor: pointer !important; }
 
-/* Keep the desktop framing while giving narrow screens enough image height to avoid a black lower band. */
-@media (max-width: 640px) {
-  .thank-you-background {
-    background-size: auto 125% !important;
-    background-position: center 42% !important;
-  }
+/* Landing photo framed on the couple at any viewport: zoom just enough (never below cover) that their
+   focal point (--fx, --fy in the photo) can sit at --tx, --ty of the screen, then clamp so it still covers.
+   Container units are the section's own size, so this needs no JS and can't jump on load. */
+.thank-you-background { container-type: size; }
+.thank-you-photo {
+  --ratio: 1.4993; /* castle-couple.jpg height / width */
+  --fx: 0.65; --fy: 0.79; /* the couple */
+  --tx: 0.55; --ty: 0.8; /* just right of centre, below the call to action */
+  --iw: max(
+    100cqw,
+    100cqh / var(--ratio),
+    100cqw * var(--tx) / var(--fx),
+    100cqw * (1 - var(--tx)) / (1 - var(--fx)),
+    100cqh / var(--ratio) * var(--ty) / var(--fy),
+    100cqh / var(--ratio) * (1 - var(--ty)) / (1 - var(--fy))
+  );
+  --ih: calc(var(--iw) * var(--ratio));
+  background-image: url('/images/castle-couple.jpg');
+  background-repeat: no-repeat;
+  background-size: var(--iw) var(--ih);
+  background-position:
+    clamp(calc(100cqw - var(--iw)), calc(100cqw * var(--tx) - var(--iw) * var(--fx)), 0px)
+    clamp(calc(100cqh - var(--ih)), calc(100cqh * var(--ty) - var(--ih) * var(--fy)), 0px);
 }
-
-@media (min-width: 1200px) {
-  .thank-you-background {
-    background-position: center 44% !important;
-  }
+/* Landscape shows only a thin band of this portrait photo: centring the couple sideways would cost a big zoom,
+   so keep them a little right of centre and lower, below the call to action */
+@media (min-aspect-ratio: 1/1) {
+  .thank-you-photo { --tx: 0.6; --ty: 0.84; }
 }
-
-@media (min-width: 2000px) {
-  .thank-you-background {
-    background-position: center center !important;
-  }
-}
-.lantern-reveal { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 1; background: rgba(0, 0, 0, 0.72); -webkit-mask-image: radial-gradient(circle var(--lantern-r, 390px) at var(--lantern-x, -100px) var(--lantern-y, -100px), transparent 0 29%, #000 80%); mask-image: radial-gradient(circle var(--lantern-r, 390px) at var(--lantern-x, -100px) var(--lantern-y, -100px), transparent 0 29%, #000 80%); }
 .thank-you-section > .lantern-cursor { z-index: 2; }
 .thank-you-section > .container, .thank-you-section > a { z-index: 10; }
-.lantern-cursor { position: fixed; z-index: 2; width: 76px; height: 76px; pointer-events: none; opacity: 0; transform: translate(-50%, -50%); transition: opacity 180ms ease; filter: drop-shadow(0 0 16px rgba(255, 190, 80, 0.95)); }
-.lantern-cursor.is-visible { opacity: 1; }
+.lantern-cursor { position: fixed; z-index: 2; width: 76px; height: 76px; pointer-events: none; opacity: 0; transform: translate(-50%, -50%); filter: drop-shadow(0 0 16px rgba(255, 190, 80, 0.95)); }
 .lantern-cursor__glow { position: absolute; inset: -160px; border-radius: 999px; background: radial-gradient(circle, rgba(255, 214, 125, 0.55) 0%, rgba(255, 174, 55, 0.2) 35%, transparent 72%);  }
 .lantern-cursor__image { position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); object-fit: contain; mix-blend-mode: screen; transform: translateX(-5px); filter: saturate(1.1) contrast(1.08) drop-shadow(0 0 10px rgba(255, 180, 70, .9)); }
-.lantern-cursor-flame { position: fixed; inset: 0; z-index: 3; width: 100vw; height: 100vh; pointer-events: none; mix-blend-mode: screen; }
-@media (pointer: coarse), (prefers-reduced-motion: reduce) { .lantern-reveal, .lantern-cursor, .lantern-cursor-flame { display: none; } .thank-you-section, .thank-you-section a, .thank-you-section button { cursor: auto; } }
+.lantern-dusk, .lantern-cursor-flame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lantern-dusk { z-index: 1; }
+.lantern-cursor-flame { z-index: 3; mix-blend-mode: screen; }
+@media (pointer: coarse) { .lantern-cursor { display: none; } .thank-you-section, .thank-you-section a, .thank-you-section button { cursor: auto; } }
+@media (prefers-reduced-motion: reduce) { .lantern-dusk, .lantern-cursor, .lantern-cursor-flame { display: none; } .thank-you-section, .thank-you-section a, .thank-you-section button { cursor: auto; } }
 
 @layer base {
   * {
