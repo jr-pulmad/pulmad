@@ -207,8 +207,9 @@ export function UnlockScene({ anchorRef, play, onCovered }: UnlockSceneProps) {
     model.position.y = -(bottom + top) / 2
     scene.add(lock)
 
-    // Start where the password card is
-    const rect = anchorRef.current?.getBoundingClientRect()
+    // Start where the password card is. On phones the card may be scrolled half off screen
+    // (and the keyboard closes on unlock), so start from the centre of the screen
+    const rect = window.matchMedia("(pointer: coarse)").matches ? null : anchorRef.current?.getBoundingClientRect()
     const cx = rect ? rect.left + rect.width / 2 : width / 2
     const cy = rect ? rect.top + rect.height / 2 : height / 2
     const ndc = new THREE.Vector3((cx / width) * 2 - 1, -(cy / height) * 2 + 1, 0.5).unproject(camera)
