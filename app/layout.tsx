@@ -68,6 +68,14 @@ export default async function RootLayout({
 
   return (
     <html lang="et" suppressHydrationWarning>
+      <head>
+        {/* Set the theme before first paint so light-mode visitors don't see a dark flash */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `document.documentElement.classList.add(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")`,
+          }}
+        />
+      </head>
       <body className="font-sans antialiased min-h-screen bg-background">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <I18nProvider initialLanguage={initialLanguage}>{children}</I18nProvider>

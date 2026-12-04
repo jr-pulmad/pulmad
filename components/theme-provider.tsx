@@ -66,15 +66,6 @@ export function ThemeProvider({
     root.classList.add(resolvedTheme)
   }, [resolvedTheme, mounted])
 
-  // Prevent flash by not rendering until mounted
-  if (!mounted) {
-    return (
-      <ThemeContext.Provider value={{ theme, setTheme, resolvedTheme: 'dark' }}>
-        <div className="dark">{children}</div>
-      </ThemeContext.Provider>
-    )
-  }
-
   return (
     <ThemeContext.Provider value={{ theme, setTheme, resolvedTheme }}>
       {children}

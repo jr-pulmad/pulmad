@@ -30,7 +30,7 @@ export function PhotosView({ unlocked, links }: PhotosViewProps) {
     {
       title: t.photos.ceremonyAndWeddingParty,
       href: links?.ceremony ?? null,
-      cover: "/images/pulmapaev.jpg",
+      cover: "/images/pulmapaev-card.jpg",
       position: "object-[center_40%]",
       emphasis: "featured" as const,
     },

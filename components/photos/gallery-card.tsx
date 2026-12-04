@@ -1,3 +1,6 @@
+"use client"
+
+import { useState } from "react"
 import Image from "next/image"
 import { ArrowUpRight, Lock } from "lucide-react"
 
@@ -12,7 +15,8 @@ type GalleryCardProps = {
 
 export function GalleryCard({ title, href, cover, position, emphasis, locked }: GalleryCardProps) {
   const isFeatured = emphasis === "featured"
-  const className = `group relative min-h-[120px] overflow-hidden rounded-2xl border border-border/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isFeatured ? "sm:flex-[1.15]" : "sm:flex-[0.3] sm:opacity-80"}`
+  const [loaded, setLoaded] = useState(false)
+  const className = `group relative min-h-[120px] overflow-hidden rounded-2xl border bg-muted border-border/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isFeatured ? "sm:flex-[1.15]" : "sm:flex-[0.3] sm:opacity-80"}`
 
   const content = (
     <>
@@ -20,7 +24,9 @@ export function GalleryCard({ title, href, cover, position, emphasis, locked }: 
         src={cover}
         alt=""
         fill
-        className={`object-cover transition duration-700 ${position} ${locked ? "scale-110 blur-xl grayscale" : "grayscale group-hover:scale-105 group-hover:grayscale-0"}`}
+        priority
+        onLoad={() => setLoaded(true)}
+        className={`object-cover transition duration-700 ${loaded ? "opacity-100" : "opacity-0"} ${position} ${locked ? "scale-110 blur-xl grayscale" : "grayscale group-hover:scale-105 group-hover:grayscale-0"}`}
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent transition group-hover:from-black/60" />
       {locked && <Lock className="absolute right-5 top-5 h-6 w-6 text-white/80" aria-hidden="true" />}
