@@ -6,15 +6,17 @@ import { PHOTOS_ACCESS_COOKIE, createPhotosAccessToken, passwordMatches } from "
 export type UnlockPhotosState = {
   error: "wrong" | "unavailable" | null
   unlocked: boolean
+  attempt: number
 }
 
-export async function unlockPhotos(_state: UnlockPhotosState, formData: FormData): Promise<UnlockPhotosState> {
+export async function unlockPhotos(state: UnlockPhotosState, formData: FormData): Promise<UnlockPhotosState> {
+  const attempt = state.attempt + 1
   const expected = process.env.PHOTOS_PASSWORD
-  if (!expected) return { error: "unavailable", unlocked: false }
+  if (!expected) return { error: "unavailable", unlocked: false, attempt }
 
   const candidate = formData.get("code")
   if (typeof candidate !== "string" || !passwordMatches(candidate, expected)) {
-    return { error: "wrong", unlocked: false }
+    return { error: "wrong", unlocked: false, attempt }
   }
 
   const store = await cookies()
@@ -25,5 +27,5 @@ export async function unlockPhotos(_state: UnlockPhotosState, formData: FormData
     path: "/",
   })
 
-  return { error: null, unlocked: true }
+  return { error: null, unlocked: true, attempt }
 }

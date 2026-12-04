@@ -1,15 +1,25 @@
 "use client"
 
-import { useActionState, useEffect, useRef, useState } from "react"
+import { useActionState, useEffect, useRef, useState, type CSSProperties } from "react"
 import { useRouter } from "next/navigation"
-import { Lock, LockOpen } from "lucide-react"
+import { Heart, Lock, LockOpen } from "lucide-react"
 import { unlockPhotos, type UnlockPhotosState } from "@/app/photos/actions"
 import { Button } from "@/components/ui/button"
 import { useI18n } from "@/lib/i18n/context"
+import styles from "./password-gate.module.css"
 
 const PASSWORD_LENGTH = 5
-const UNLOCK_REVEAL_MS = 1600
-const initialState: UnlockPhotosState = { error: null, unlocked: false }
+const PASSWORD_REQUEST_EMAIL = "kirjaordu@gmail.com"
+const DISSOLVE_AFTER_MS = 1500
+const REFRESH_AFTER_MS = 1950
+const BURST_OFFSETS = [
+  { x: -56, y: -48 },
+  { x: 0, y: -70 },
+  { x: 56, y: -48 },
+  { x: -36, y: 36 },
+  { x: 36, y: 36 },
+]
+const initialState: UnlockPhotosState = { error: null, unlocked: false, attempt: 0 }
 
 export function PasswordGate() {
   const { t } = useI18n()
@@ -17,21 +27,29 @@ export function PasswordGate() {
   const formRef = useRef<HTMLFormElement>(null)
   const [state, formAction, isPending] = useActionState(unlockPhotos, initialState)
   const [password, setPassword] = useState("")
+  const [isDissolving, setIsDissolving] = useState(false)
 
   const errorMessage =
     state.error === "wrong" ? t.photos.wrongPassword : state.error === "unavailable" ? t.photos.unavailable : null
   const isComplete = password.length === PASSWORD_LENGTH
   const characters = Array.from({ length: PASSWORD_LENGTH }, (_, index) => password.charAt(index))
   const activeIndex = Math.min(password.length, PASSWORD_LENGTH - 1)
+  const passwordRequestHref = `mailto:${PASSWORD_REQUEST_EMAIL}?subject=${encodeURIComponent(t.photos.requestPasswordSubject)}&body=${encodeURIComponent(t.photos.requestPasswordBody)}`
 
   useEffect(() => {
     if (!state.unlocked) return
-    const timer = window.setTimeout(() => router.refresh(), UNLOCK_REVEAL_MS)
-    return () => window.clearTimeout(timer)
+    const dissolveTimer = window.setTimeout(() => setIsDissolving(true), DISSOLVE_AFTER_MS)
+    const refreshTimer = window.setTimeout(() => router.refresh(), REFRESH_AFTER_MS)
+    return () => {
+      window.clearTimeout(dissolveTimer)
+      window.clearTimeout(refreshTimer)
+    }
   }, [state.unlocked, router])
 
   return (
-    <div className="absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-background/80 p-4 [-webkit-backdrop-filter:blur(14px)] [backdrop-filter:blur(14px)]">
+    <div
+      className={`absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-background/80 p-4 [-webkit-backdrop-filter:blur(14px)] [backdrop-filter:blur(14px)] ${isDissolving ? styles.dissolve : ""}`}
+    >
       <form
         ref={formRef}
         action={formAction}
@@ -39,9 +57,28 @@ export function PasswordGate() {
       >
         {state.unlocked ? (
           <div role="status" className="flex h-72 items-center justify-center">
-            <div className="relative flex h-20 w-20 items-center justify-center">
-              <span className="absolute inset-0 animate-ping rounded-full bg-primary/40" aria-hidden="true" />
-              <span className="animate-success-pop relative flex h-20 w-20 items-center justify-center rounded-full border border-primary bg-primary text-primary-foreground">
+            <div className="relative flex h-24 w-24 items-center justify-center">
+              <span
+                className={`absolute inset-0 rounded-full border-2 border-primary ${styles.ring}`}
+                aria-hidden="true"
+              />
+              {BURST_OFFSETS.map((offset, index) => (
+                <Heart
+                  key={index}
+                  aria-hidden="true"
+                  className={`text-primary ${styles.burstHeart}`}
+                  style={
+                    {
+                      "--dx": `${offset.x}px`,
+                      "--dy": `${offset.y}px`,
+                      animationDelay: `${index * 70}ms`,
+                    } as CSSProperties
+                  }
+                />
+              ))}
+              <span
+                className={`relative flex h-20 w-20 items-center justify-center rounded-full bg-primary text-primary-foreground ${styles.unlockPop}`}
+              >
                 <LockOpen className="h-8 w-8" aria-hidden="true" />
               </span>
             </div>
@@ -78,13 +115,23 @@ export function PasswordGate() {
                 aria-describedby={errorMessage ? "photos-password-error" : undefined}
                 className="absolute inset-0 z-10 h-full w-full cursor-text opacity-0"
               />
-              <div className="grid grid-cols-5 gap-2 sm:gap-3" aria-hidden="true">
+              <div
+                key={state.attempt}
+                className={`grid grid-cols-5 gap-2 sm:gap-3 ${state.error === "wrong" ? styles.shake : ""}`}
+                aria-hidden="true"
+              >
                 {characters.map((character, index) => (
                   <span
-                    key={index}
-                    className={`relative flex aspect-square items-center justify-center rounded-lg border bg-background/60 text-2xl transition ${index === activeIndex ? "border-ring ring-2 ring-ring/30" : "border-border"}`}
+                    key={`${index}-${character}`}
+                    className={`relative flex aspect-square items-center justify-center rounded-lg border bg-background/60 text-2xl transition ${index === activeIndex ? "border-ring ring-2 ring-ring/30" : "border-border"} ${character ? styles.digit : ""}`}
                   >
                     {character}
+                    {index === password.length - 1 && (
+                      <Heart
+                        aria-hidden="true"
+                        className={`pointer-events-none fill-current text-primary ${styles.heart}`}
+                      />
+                    )}
                     {index === activeIndex && !isComplete && (
                       <span className="absolute h-7 w-px animate-pulse bg-foreground" />
                     )}
@@ -102,6 +149,13 @@ export function PasswordGate() {
             <Button type="submit" size="lg" className="mt-6 w-full" disabled={isPending || !isComplete}>
               {state.error === "wrong" ? t.photos.retry : t.photos.unlock}
             </Button>
+
+            <a
+              href={passwordRequestHref}
+              className="mt-4 inline-block rounded-sm text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {t.photos.requestPasswordLink}
+            </a>
           </>
         )}
       </form>
