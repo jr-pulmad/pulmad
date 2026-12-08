@@ -17,6 +17,9 @@ const MAX_EMBERS = 40
 const MAX_RELEASED = 14
 const AMBIENT_COUNT = 4
 const HINT_DELAY = 2.5
+// Machines that can't hold ~42fps (median frame over 24ms) get the plain landing instead
+const PERF = { frames: 60, maxMedianMs: 24 }
+const LITE_KEY = "lantern-lite"
 
 type Ember = { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; seed: number }
 type SkyLantern = { x: number; y: number; vx: number; vy: number; scale: number; age: number; seed: number; tilt: number; ambient: boolean }
@@ -54,6 +57,10 @@ export function LanternCursor() {
     const dusk = duskCanvas.getContext("2d")
     if (!landing || !ctx || !dusk) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (sessionStorage.getItem(LITE_KEY)) {
+      landing.classList.add("is-lantern-lite")
+      return
+    }
     const fine = window.matchMedia("(pointer: fine)").matches
     setHint(fine ? "click" : "tap")
 
@@ -78,6 +85,8 @@ export function LanternCursor() {
     let startedAt = -1
     let released = false
     let magnet = { x: 0, y: 0 }
+    let lite = false
+    let frameTimes: number[] = []
 
     const resize = () => {
       // Canvases cover the landing only, so the dusk never spills onto the next section
@@ -175,6 +184,13 @@ export function LanternCursor() {
 
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick)
+      // Rolling check for the whole visit: the cursor lantern only starts costing once the mouse moves
+      frameTimes.push(now - previous)
+      if (frameTimes.length === PERF.frames) {
+        const median = frameTimes.sort((a, b) => a - b)[PERF.frames / 2]
+        frameTimes = []
+        if (median > PERF.maxMedianMs) return goLite()
+      }
       const dt = Math.min(0.05, (now - previous) / 1000)
       previous = now
       const t = now / 1000
@@ -315,7 +331,7 @@ export function LanternCursor() {
     }
 
     const start = () => {
-      if (running) return
+      if (running || lite) return
       running = true
       previous = performance.now()
       frame = requestAnimationFrame(tick)
@@ -329,6 +345,17 @@ export function LanternCursor() {
       lantern.style.opacity = "0"
       embers = []
       trail = []
+    }
+
+    const goLite = () => {
+      stop()
+      lite = true
+      landing.classList.add("is-lantern-lite")
+      if (cta) {
+        cta.style.transform = ""
+        cta.style.setProperty("--cta-glow", "0")
+      }
+      sessionStorage.setItem(LITE_KEY, "1")
     }
 
     const move = (event: PointerEvent) => {
@@ -349,7 +376,7 @@ export function LanternCursor() {
     // Clicking the photo (not a link or button) lets the lantern go; a new one lights up in its place
     const release = (event: MouseEvent) => {
       const target = event.target as HTMLElement
-      if (!inLanding || !landing.contains(target) || target.closest("a, button, input, textarea, select, label")) return
+      if (lite || !inLanding || !landing.contains(target) || target.closest("a, button, input, textarea, select, label")) return
       if (sky.filter((l) => !l.ambient).length >= MAX_RELEASED) return
       const fromCursor = fine && pointerIn
       const rect = landing.getBoundingClientRect()

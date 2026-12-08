@@ -168,6 +168,9 @@
 /* The CTA lit by the lantern: warm halo outside, light through the glass from where the lantern is */
 .lantern-cta { --cta-glow: 0; display: inline-block; border-radius: 1rem; transform-style: preserve-3d; box-shadow: 0 0 calc(56px * var(--cta-glow)) calc(4px * var(--cta-glow)) rgba(255, 176, 80, calc(0.4 * var(--cta-glow))); }
 .lantern-cta .rsvp-glass-btn::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(circle 150px at var(--cta-lx, 50%) var(--cta-ly, 50%), rgba(255, 196, 110, calc(0.42 * var(--cta-glow))), transparent 70%); mix-blend-mode: screen; }
+/* Slow machines: plain photo landing, normal cursor */
+.is-lantern-lite .lantern-dusk, .is-lantern-lite .lantern-cursor, .is-lantern-lite .lantern-cursor-flame, .is-lantern-lite .lantern-hint { display: none; }
+.thank-you-section.is-lantern-lite, .is-lantern-lite a, .is-lantern-lite button { cursor: auto; }
 @media (pointer: coarse) { .lantern-cursor { display: none; } .thank-you-section, .thank-you-section a, .thank-you-section button { cursor: auto; } }
 @media (prefers-reduced-motion: reduce) { .lantern-dusk, .lantern-cursor, .lantern-cursor-flame { display: none; } .thank-you-section, .thank-you-section a, .thank-you-section button { cursor: auto; } }
 
