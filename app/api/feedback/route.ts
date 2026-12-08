@@ -1,11 +1,33 @@
 import { NextResponse } from "next/server"
 
+const MIN_FILL_MS = 3000
+
+// Modern browsers send Sec-Fetch-Site; older Safari only sends Origin. Scripts usually send neither
+function isSameOrigin(request: Request) {
+  const site = request.headers.get("sec-fetch-site")
+  if (site) return site === "same-origin"
+  const origin = request.headers.get("origin")
+  return !!origin && new URL(origin).host === request.headers.get("host")
+}
+
 export async function POST(request: Request) {
   try {
-    const { name, email, message, honeypot, language: submittedLanguage } = await request.json()
+    const { name, email, message, honeypot, elapsedMs, language: submittedLanguage } = await request.json()
     const language = submittedLanguage === "en" ? "en" : "et"
 
-    if (honeypot) return NextResponse.json({ success: true })
+    // Bots get a fake success so they don't adapt: filled the hidden field, posted from outside
+    // the site (scripts calling the API directly), or submitted faster than a person can type
+    const spam = honeypot
+      ? "honeypot"
+      : !isSameOrigin(request)
+        ? "cross-site"
+        : !(typeof elapsedMs === "number" && elapsedMs >= MIN_FILL_MS)
+          ? "too-fast"
+          : null
+    if (spam) {
+      console.warn("Feedback dropped as spam:", spam)
+      return NextResponse.json({ success: true })
+    }
     if (!message?.trim()) return NextResponse.json({ error: "Message is required" }, { status: 400 })
 
     const submissionData = {

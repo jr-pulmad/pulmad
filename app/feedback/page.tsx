@@ -18,6 +18,7 @@ export default function FeedbackPage() {
   const [email, setEmail] = useState("")
   const [message, setMessage] = useState("")
   const [honeypot, setHoneypot] = useState("")
+  const [startedAt] = useState(() => Date.now())
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle")
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -28,7 +29,7 @@ export default function FeedbackPage() {
       const response = await fetch("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, message, honeypot, language }),
+        body: JSON.stringify({ name, email, message, honeypot, language, elapsedMs: Date.now() - startedAt }),
       })
       setStatus(response.ok ? "success" : "error")
     } catch {
