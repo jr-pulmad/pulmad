@@ -44,14 +44,15 @@ export function PhotosView({ unlocked, links }: PhotosViewProps) {
   ]
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background sm:h-dvh fit-screen">
       <Header />
-      <main className="flex-1 pt-20 pb-10 sm:pt-24 sm:pb-12">
-        <div className="container mx-auto max-w-screen-2xl px-4 sm:px-6">
-          <div className="page-enter mb-6 sm:mb-8">
+      {/* From tablet up the page fits one screen: the cards take whatever height header, title and footer leave */}
+      <main className="flex-1 pt-20 pb-10 sm:flex sm:flex-col sm:pt-24 sm:pb-8 short:pt-20 short:pb-5">
+        <div className="container mx-auto px-4 sm:flex sm:flex-1 sm:flex-col sm:px-6">
+          <div className="page-enter mb-6 sm:mb-8 short:mb-5">
             {/* Phones: shrink with the screen so the title stays on one line (title width in ems, measured, plus slack) */}
             <h1
-              className="whitespace-nowrap font-serif text-[length:min(2.25rem,(100vw_-_2rem)/var(--title-em))] sm:whitespace-normal sm:text-6xl"
+              className="whitespace-nowrap font-serif text-[length:min(2.25rem,(100vw_-_2rem)/var(--title-em))] sm:whitespace-normal sm:text-6xl short:text-5xl"
               style={{ "--title-em": language === "en" ? 6.8 : 7.5 } as React.CSSProperties}
             >
               {t.photos.title}
@@ -59,7 +60,7 @@ export function PhotosView({ unlocked, links }: PhotosViewProps) {
             <p className="mt-3 max-w-xl text-muted-foreground">{t.photos.subtitle}</p>
           </div>
 
-          <div className="page-enter flex flex-col gap-6 [animation-delay:120ms] sm:h-[58vh] sm:min-h-[390px] sm:flex-row">
+          <div className="page-enter flex flex-col gap-6 [animation-delay:120ms] sm:max-h-[58vh] sm:min-h-[340px] sm:flex-1 sm:flex-row">
             <section className="relative sm:flex-[2]">
               <div className="flex flex-col gap-3 sm:h-full sm:flex-row">
                 {galleries.map((gallery) => (

@@ -2,6 +2,12 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Short desktop screens on pages that must fit one screen (the .fit-screen wrapper): tighter spacing */
+@custom-variant short {
+  @media (min-width: 640px) and (max-height: 940px) {
+    .fit-screen & { @slot; }
+  }
+}
 
 /* Wedding color palette - Light mode */
 /* Based on: #ffffff (white), #9abc06 (lime green), #236130 (forest green), #ff28b0 (magenta), #000000 (black) */

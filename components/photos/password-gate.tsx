@@ -106,7 +106,7 @@ export function PasswordGate({ onDone }: { onDone: () => void }) {
       <form
         ref={formRef}
         action={formAction}
-        className={`w-full max-w-md rounded-2xl border border-border/70 bg-card/95 p-5 text-center shadow-2xl transition duration-300 sm:p-8 ${state.unlocked && !reduceMotion ? "scale-95 opacity-0" : ""}`}
+        className={`w-full max-w-md rounded-2xl border border-border/70 bg-card/95 p-5 text-center shadow-2xl transition duration-300 sm:p-8 short:max-w-sm short:p-5 ${state.unlocked && !reduceMotion ? "scale-95 opacity-0" : ""}`}
       >
         {state.unlocked ? (
           <div role="status" className="flex h-72 items-center justify-center">
@@ -119,10 +119,10 @@ export function PasswordGate({ onDone }: { onDone: () => void }) {
           </div>
         ) : (
           <>
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-border">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-border short:hidden">
               <Lock className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h2 className="mt-4 font-serif text-2xl sm:text-3xl">{t.photos.gateTitle}</h2>
+            <h2 className="mt-4 font-serif text-2xl sm:text-3xl short:mt-0 short:text-2xl">{t.photos.gateTitle}</h2>
             <p className="mt-2 text-sm text-muted-foreground">
               {t.photos.gateText.split("{email}")[0]}
               <strong className="font-medium text-foreground">{PASSWORD_REQUEST_EMAIL}</strong>
@@ -132,7 +132,7 @@ export function PasswordGate({ onDone }: { onDone: () => void }) {
             <label htmlFor="photos-password" className="sr-only">
               {t.photos.passwordLabel}
             </label>
-            <div className="relative mt-6">
+            <div className="relative mt-6 short:mt-4">
               <input
                 ref={inputRef}
                 id="photos-password"
@@ -185,7 +185,7 @@ export function PasswordGate({ onDone }: { onDone: () => void }) {
               </p>
             )}
 
-            <Button type="submit" size="lg" className="mt-6 w-full" disabled={isPending || !isComplete}>
+            <Button type="submit" size="lg" className="mt-6 w-full short:mt-4" disabled={isPending || !isComplete}>
               {t.photos.unlock}
             </Button>
 

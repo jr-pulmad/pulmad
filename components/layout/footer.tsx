@@ -9,11 +9,11 @@ export function Footer() {
   return (
     <footer className="border-t border-border bg-background mt-auto">
       {/* Footer with safe area padding */}
-      <div className="container mx-auto px-4 sm:px-6 py-6 sm:py-10">
-        <div className="flex flex-col items-center gap-4 sm:gap-6">
+      <div className="container mx-auto px-4 sm:px-6 py-6 sm:py-10 short:py-5">
+        <div className="flex flex-col items-center gap-4 sm:gap-6 short:gap-3">
           {/* Logo */}
           <div className="flex flex-col items-center">
-            <span className="font-serif text-2xl sm:text-3xl font-medium tracking-wide text-foreground">
+            <span className="font-serif text-2xl sm:text-3xl short:text-2xl font-medium tracking-wide text-foreground">
               Johanna & Rannar
             </span>
             <span className="text-sm text-muted-foreground tracking-widest uppercase mt-1">Randmäed · 2026</span>
